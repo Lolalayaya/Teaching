@@ -34,7 +34,7 @@ ASSET_SOURCE = ROOT / 'materials' / 'week6-8-scan-starter.sb3'
 
 SPRITE = 'Sprite1'
 VARS = {'答案': 'var-answer-012', '猜測': 'var-guess-012', '次數': 'var-count-012'}
-QUESTION = '猜一個1～100的數字'
+QUESTION = '請輸入猜測數字'
 
 
 class Blocks:

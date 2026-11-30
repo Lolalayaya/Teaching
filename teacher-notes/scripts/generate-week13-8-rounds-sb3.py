@@ -38,7 +38,7 @@ SPRITE = 'Sprite1'
 VARS = {'答案': 'var-answer-012', '猜測': 'var-guess-012', '次數': 'var-count-012'}
 LIST_NAME = '成績紀錄'
 LIST_ID = 'list-record-013'
-QUESTION = '猜一個1～100的數字'
+QUESTION = '請輸入猜測數字'
 ROUNDS = 3
 BUGS = {'guess-outside', 'count-outside', 'clear-inside', 'no-clear', 'fixed-50'}
 
