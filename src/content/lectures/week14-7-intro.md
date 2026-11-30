@@ -149,7 +149,16 @@ summary: 用起承轉合把資料筆記裡的案例改編成四格漫畫劇本�
 <table>
   <thead><tr><th>班級</th><th>劇本試算表</th></tr></thead>
   <tbody>
-    <tr data-only-class="703" hidden><td>703</td><td><a href="PLACEHOLDER_703_SCRIPT_SHEET_URL" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
+    <tr data-only-class="701" hidden><td>701</td><td><a href="https://docs.google.com/spreadsheets/d/1qUKuO6EYtUoBstsvp3tgUpN_8tPNWu26JLnrM8cxfEI/edit" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
+    <tr data-only-class="702" hidden><td>702</td><td><a href="https://docs.google.com/spreadsheets/d/1WYJyrU6vlli4DsKrF-S2QoLxAicR_njqxjNL8kN8zow/edit" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
+    <tr data-only-class="703" hidden><td>703</td><td><a href="https://docs.google.com/spreadsheets/d/1allgZP4axf3l6XGN8T5nzOUpPJF9gi6XisbEui-pzJ0/edit" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
+    <tr data-only-class="704" hidden><td>704</td><td><a href="https://docs.google.com/spreadsheets/d/1ilvEitpNn5Pm1fMIQ-g6yQcWxBtvjzrEVU9slJww9C8/edit" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
+    <tr data-only-class="705" hidden><td>705</td><td><a href="https://docs.google.com/spreadsheets/d/1jpKJBBf3s8kExEY0eu80M-0R0g7aFATONMIgLRpvLHk/edit" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
+    <tr data-only-class="706" hidden><td>706</td><td><a href="https://docs.google.com/spreadsheets/d/1As_espsPPYteWjwWGRBUvkRkdjYnJY9z0JxCEsWJtXg/edit" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
+    <tr data-only-class="707" hidden><td>707</td><td><a href="https://docs.google.com/spreadsheets/d/15opg99KVrqm-qAArZ9TNlYlJduB7oA1-8Fk2c7h2aa0/edit" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
+    <tr data-only-class="708" hidden><td>708</td><td><a href="https://docs.google.com/spreadsheets/d/1rzneYcdv5Egjqs8VNjkfIrki7qBjozJ4YxPInm2TKpw/edit" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
+    <tr data-only-class="709" hidden><td>709</td><td><a href="https://docs.google.com/spreadsheets/d/1mOz0u8MZXN7zFa-8G1HHdezE0ssZzSchAsGz8YWq3OE/edit" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
+    <tr data-only-class="710" hidden><td>710</td><td><a href="https://docs.google.com/spreadsheets/d/1pwPYy9_GzCHaDMd3V6ozkvaRuec_PCyzML_Ex1Isp5E/edit" target="_blank" rel="noopener">打開劇本試算表</a></td></tr>
   </tbody>
 </table>
 
