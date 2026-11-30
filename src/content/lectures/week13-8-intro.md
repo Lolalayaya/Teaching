@@ -6,7 +6,9 @@ date: 2026-11-23
 semester: 115-1
 grades: ['8']
 classes: ['801', '802', '804', '806', '808']
-published: false
+currentFor: ['801', '802', '804', '806', '808']
+published: true
+current: true
 tags: ["期末專題", "猜數字", "巢狀迴圈", "清單"]
 summary: 期末專題第二步：用「重複3次」把上週的猜數字整段包起來，讓遊戲連玩三輪，並把每一輪猜了幾次記進清單「成績紀錄」。
 ---

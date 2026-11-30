@@ -7,7 +7,7 @@ semester: 115-1
 grades: ['7']
 classes: ['703']
 published: true
-current: false
+current: true
 tags: ["資料處理應用專題", "四格漫畫", "起承轉合", "劇本", "Google試算表", "共編"]
 summary: 用起承轉合把資料筆記裡的案例改編成四格漫畫劇本，最後一格放進宣傳單上的大數字和提醒；每人負責一格，全組在同一份試算表裡共編完成。
 ---
