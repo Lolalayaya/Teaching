@@ -38,7 +38,7 @@
 | `control_repeat` | 1 | 重複＿次 | 本週核心：外層迴圈 |
 | `control_repeat_until` | 1 | 重複直到 | 內層迴圈還在 |
 | `data_deletealloflist` | 1 | 刪除所有項目 | 漏掉的話，模擬時清單從空的開始，動態比對**抓不到**，只有這條抓得到 |
-| `data_addtolist` | 1 | 新增＿到清單 | 本週核心：記錄成績 |
+| `data_addtolist` | 1 | 添加＿到清單 | 本週核心：記錄成績 |
 | `operator_random` | 1 | 隨機取數 | 抓寫死成60的作品（動態比對會完全一樣） |
 
 ## 已用 Scratchy 評分引擎實際跑過（2026-11-30）
