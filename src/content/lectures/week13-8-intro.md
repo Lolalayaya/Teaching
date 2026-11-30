@@ -114,13 +114,13 @@ summary: 期末專題第二步：用「重複3次」把上週的猜數字整段�
 記得在Scratch網站上**按「儲存」**，下週要接著做。
 
 <div class="submit-box">
-<a class="submit-button" href="https://scratchy-jy4i.onrender.com/submit/PLACEHOLDER_ASSIGNMENT_ID" target="_blank" rel="noopener">前往「紀錄行動任務繳交」→</a>
+<a class="submit-button" href="https://scratchy-jy4i.onrender.com/submit/cmx2zwwih0000bw2eij6lqqjf" target="_blank" rel="noopener">前往「紀錄行動任務繳交」→</a>
 <p>會另開新分頁，頁面最上方會寫<strong>「W13猜數字遊戲二」</strong>，看到這個標題就代表到了對的地方。</p>
 </div>
 
 檔名格式：`班級_座號_姓名_日期猜數字二.sb3`，例如 `108_16_王小明_1130猜數字二.sb3`。
 
-**繳交頁面上有3題小測驗**（每題2分，加在作業分數上）：
+**繳交頁面上有3題小測驗**（每題3分，加在作業分數上）：
 
 - 第一次繳交時要跟檔案一起回答，**送出後就不能修改**，先想清楚再送
 - 之後重新上傳檔案，不用再回答，小測驗分數會保留
