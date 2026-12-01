@@ -7,7 +7,7 @@ semester: 115-1
 grades: ['7']
 classes: ['703']
 published: false
-current: true
+current: false
 tags: ["資料處理應用專題", "四格漫畫", "Canva", "共編"]
 summary: 全組共用一份Canva漫畫檔，每人在自己那一頁照劇本放上背景、人物和道具，做到不看台詞也看得懂四格在演什麼。
 ---
