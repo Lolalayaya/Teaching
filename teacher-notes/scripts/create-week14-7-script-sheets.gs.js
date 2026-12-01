@@ -8,7 +8,8 @@
  *
  * 每組分頁的版面：
  *   第1～4列：組別、風格（下拉選單，素材庫第1～4頁）、主角、組員（從 CLASS_GROUPS 帶入）
- *   第5列：表頭　格｜負責人｜場景｜畫面｜台詞1｜台詞2｜資料根據
+ *   第5列：表頭　格｜負責人｜場景｜畫面｜台詞1｜台詞2｜台詞3｜資料根據
+ *   （2026-12-01加了台詞3；12/01之前建好的10班試算表，執行一次 addLine3Column() 補上）
  *   第6～9列：第1格・起～第4格・合
  *   第11～14列：第4格還要寫：大數字、提醒、資料來源
  * 擋得住的規則（資料驗證，輸入不符合會被拒絕）：
@@ -105,7 +106,7 @@ var CLASS_GROUPS = {
 
 var STYLES = ['第1頁・日系插畫', '第2頁・普普漫畫', '第3頁・火柴人', '第4頁・可愛角色'];
 var PANELS = ['第1格・起', '第2格・承', '第3格・轉', '第4格・合'];
-var HEADER = ['格', '負責人', '場景', '畫面', '台詞1', '台詞2', '資料根據'];
+var HEADER = ['格', '負責人', '場景', '畫面', '台詞1', '台詞2', '台詞3', '資料根據'];
 var HEADER_NOTES = [
   '',
   '班級_座號_姓名，例如 703_05_王小明。兩人合寫就寫兩個名字',
@@ -113,10 +114,12 @@ var HEADER_NOTES = [
   '寫清楚：誰、在做什麼、什麼表情',
   '格式「誰：說的話」，例如「小安：十秒而已，好啊」，說的話15個字以內',
   '沒有第二句就空著，格式同台詞1',
+  '沒有第三句就空著，格式同台詞1',
   '第1～3格：參考資料筆記「一、案例經過」的哪一點。第4格：用了誰的宣傳單',
 ];
 
-var COLUMN_WIDTHS = [90, 150, 110, 300, 200, 200, 220];
+var COLUMN_WIDTHS = [90, 150, 110, 300, 200, 200, 200, 220];
+var LINE_COLUMNS = 3; // 台詞1～3在第5～7欄
 var FIRST_PANEL_ROW = 6;
 var ENDING_ROWS = { title: 11, bigNumber: 12, remind: 13, source: 14 };
 
@@ -157,7 +160,7 @@ function buildGroupSheet(sheet, group, members) {
   sheet.getRange('A1:A4').setValues([['組別'], ['風格'], ['主角'], ['組員']]).setFontWeight('bold');
   sheet.getRange('B1').setValue(group).setFontWeight('bold');
   sheet.getRange('B4').setValue(members);
-  ['B1:D1', 'B2:D2', 'B3:D3', 'B4:G4'].forEach(function (a1) {
+  ['B1:D1', 'B2:D2', 'B3:D3', 'B4:H4'].forEach(function (a1) {
     sheet.getRange(a1).merge();
   });
   sheet.getRange('B2').setDataValidation(
@@ -180,12 +183,7 @@ function buildGroupSheet(sheet, group, members) {
     .setValues(PANELS.map(function (p) { return [p]; }))
     .setFontWeight('bold');
 
-  var lineRule = SpreadsheetApp.newDataValidation()
-    .requireFormulaSatisfied('=REGEXMATCH(E' + FIRST_PANEL_ROW + ',"^[^：:]{1,6}[：:].{1,15}$")')
-    .setAllowInvalid(false)
-    .setHelpText('格式：誰：說的話，例如「小安：十秒而已，好啊」。說的話要在15個字以內')
-    .build();
-  sheet.getRange(FIRST_PANEL_ROW, 5, PANELS.length, 2).setDataValidation(lineRule);
+  sheet.getRange(FIRST_PANEL_ROW, 5, PANELS.length, LINE_COLUMNS).setDataValidation(lineRule('E'));
 
   sheet.getRange(ENDING_ROWS.title, 1).setValue('第4格還要寫').setFontWeight('bold');
   sheet
@@ -220,6 +218,40 @@ function buildGroupSheet(sheet, group, members) {
     sheet.getRange(ENDING_ROWS.title, 1, 4, 1),
   ].forEach(function (range) {
     range.protect().setDescription('標題，不用改').setWarningOnly(true);
+  });
+}
+
+/** 台詞驗證：「誰：說的話」，說的話15個字以內。col 是套用範圍最左上角那一欄（公式會自動往右、往下對應） */
+function lineRule(col) {
+  return SpreadsheetApp.newDataValidation()
+    .requireFormulaSatisfied('=REGEXMATCH(' + col + FIRST_PANEL_ROW + ',"^[^：:]{1,6}[：:].{1,15}$")')
+    .setAllowInvalid(false)
+    .setHelpText('格式：誰：說的話，例如「小明：咦？我的帳號登入失敗？」。說的話要在15個字以內')
+    .build();
+}
+
+/** 2026-12-01 規則改成每格最多3句：已經建好的試算表，在「台詞2」右邊插入「台詞3」欄。
+ *  執行一次就好；已經有台詞3的分頁會跳過，重複執行也不會多插一欄。 */
+function addLine3Column() {
+  var props = PropertiesService.getScriptProperties();
+  CLASSES.forEach(function (cls) {
+    var id = props.getProperty('sheet_' + cls);
+    if (!id) return;
+    var ss = SpreadsheetApp.openById(id);
+    groupsOf(cls).forEach(function (group) {
+      var sheet = ss.getSheetByName(group);
+      if (!sheet) return;
+      if (sheet.getRange(5, 7).getValue() === '台詞3') {
+        Logger.log(cls + ' ' + group + '　已經有台詞3，跳過');
+        return;
+      }
+      sheet.insertColumnAfter(6);
+      sheet.getRange(5, 7).setValue('台詞3').setNote(HEADER_NOTES[6]);
+      sheet.getRange(FIRST_PANEL_ROW, 7, PANELS.length, 1).setDataValidation(lineRule('G'));
+      sheet.setColumnWidth(7, 200);
+      sheet.getRange(1, 7, ENDING_ROWS.source, 1).setWrap(true).setVerticalAlignment('top');
+      Logger.log(cls + ' ' + group + '　✓ 已加上台詞3');
+    });
   });
 }
 
