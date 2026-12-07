@@ -7,33 +7,29 @@
     teacher-notes/week14-8-range-solution.sb3
 
 這週接續第十三週的專案（沒有起始專案），參考解答＝「W13 參考解答照講義改完」：
-- 一開始先問三件事，存進「總輪數」「最小數字」「最大數字」：
-    詢問「要玩幾輪？」／「範圍最小的數字是？」／「範圍最大的數字是？」
-- 防呆：重複直到（最小數字 < 最大數字）｛說「最小數字要比最大數字小，請重新輸入」持續2秒，再問一次最小、最大｝
-  （老師說「下限不能大於上限」；相等時範圍只有一個數字，也一起擋掉）
-- 重複3次改成重複（總輪數）次；答案改成隨機取數（最小數字）到（最大數字）
-- 新變數「下限」「上限」：每一輪開始（重複裡、重複直到之前）設為最小數字、最大數字
-- 詢問改成「請輸入 （下限）~（上限） 之中的猜測數字」
+- 一開始詢問「請輸入範圍最小值」「請輸入範圍最大值」，存進「最小值」「最大值」（W14 不做防呆，防呆在 W15）
+- 還是重複3次；答案改成隨機取數（最小值）到（最大值）
+- 新變數「下限」「上限」：每一輪開始（重複裡、重複直到之前）設為最小值、最大值
+- 詢問改成「請輸入 （下限） ~ （上限） 之間的猜測數字」（老師的版本：變數前後都有空格）
 - 太大了 → 上限設為猜測；太小了 → 下限設為猜測
-  （老師指定的說法：答案30、猜50 → 下一次問「請輸入 1~50 之中的猜測數字」，上限就是猜過的50）
+  （老師指定的說法：答案30、猜50 → 下一次問「請輸入 1 ~ 50 之間的猜測數字」，上限就是猜過的50）
 - 所有變數都建在舞台（適用於所有角色）
 
 Scratchy 作業要設定的「模擬玩家輸入」：
-    「詢問」依序回答：4, 200, 1, 1, 200, 50, 75, 62, 56, 59, 60, 70, 60, 40, 50, 55, 60, 30, 50, 60
+    「詢問」依序回答：1, 200, 50, 75, 62, 56, 59, 60, 70, 60, 40, 50, 55, 60
     「隨機取數」固定為：60
-前5個是遊戲設定：玩4輪；先故意輸入最小200、最大1（要被防呆擋下來），再輸入1、200。
-四輪分別猜 6、2、4、3 次（清單 [6, 2, 4, 3]，W15 拿來排序）。
-第3、4輪只出現「太小了」，上限要維持200：下限／上限沒有每輪重設的作品會停在第2輪的70；
-寫死1~100的作品上限是100；寫死重複3次的作品清單只有3筆；沒有防呆的作品後面的回答全部錯位。
-跑完應該是：總輪數 4、最小數字 1、最大數字 200、答案 60、猜測 60、次數 3、下限 50、上限 200、
-成績紀錄 [6, 2, 4, 3]，角色說「遊戲結束！你玩了4輪」。
+前2個是範圍1~200（寫死1~100的作品上限是100）。三輪分別猜 6、2、4 次（清單 [6, 2, 4]）。
+第3輪只出現「太小了」，上限要維持200：下限／上限沒有每輪重設的作品會停在第2輪的70。
+跑完應該是：最小值 1、最大值 200、答案 60、猜測 60、次數 4、下限 55、上限 200、
+成績紀錄 [6, 2, 4]，角色說「遊戲結束！你玩了3輪」。
+
+這個檔案的 build_setup／build_round／rounds_loop 也給 W15（防呆）、W16（排序）的腳本 import，
+所以有 guarded／range_check／use_var 這些參數；W14 自己都用預設值。
 
 --bug 只給驗證用（模擬常見錯誤，確認 Scratchy 抓得到）：
-    reset-outside  「下限、上限設為最小／最大數字」放在重複外面（第二輪起範圍沒有重來）
+    reset-outside  「下限、上限設為最小／最大值」放在重複外面（第二輪起範圍沒有重來）
     swapped        太大了改下限、太小了改上限（改反了）
     no-update      詢問有用下限／上限，但猜完沒有更新
-    no-guard       沒有防呆（最小200、最大1也照玩）
-    fixed-3        沒問要玩幾輪，還是重複3次
     fixed-range    有問範圍，但答案還是隨機1到100、下限上限還是設1和100
 """
 
@@ -49,13 +45,14 @@ SPRITE = 'Sprite1'
 VARS = {
     '答案': 'var-answer-012', '猜測': 'var-guess-012', '次數': 'var-count-012',
     '下限': 'var-low-014', '上限': 'var-high-014',
-    '總輪數': 'var-rounds-014', '最小數字': 'var-min-014', '最大數字': 'var-max-014',
+    '最小值': 'var-min-014', '最大值': 'var-max-014',
 }
 LIST_NAME = '成績紀錄'
 LIST_ID = 'list-record-013'
 LIST_FIELD = {'LIST': [LIST_NAME, LIST_ID]}
-BUGS = {'reset-outside', 'swapped', 'no-update', 'no-guard', 'fixed-3', 'fixed-range'}
-GUARD_MSG = '最小數字要比最大數字小，請重新輸入'
+BUGS = {'reset-outside', 'swapped', 'no-update', 'fixed-range'}
+GUARD_MSG = '最小數字需小於最大數字！請重新輸入'  # W15 防呆用
+RANGE_MSG = '不在範圍內！請重新輸入'  # W15 防呆用
 
 
 class Blocks:
@@ -130,6 +127,19 @@ class Blocks:
         self.substack(bid, body)
         return bid
 
+    def if_else(self, cond, body1, body2):
+        bid = self.add('control_if_else', {'CONDITION': [2, cond]})
+        self.own(cond, bid)
+        self.substack(bid, body1)
+        self.blocks[bid]['inputs']['SUBSTACK2'] = [2, self.chain(bid, body2)]
+        return bid
+
+    def or_(self, a, b_):
+        bid = self.add('operator_or', {'OPERAND1': [2, a], 'OPERAND2': [2, b_]})
+        self.own(a, bid)
+        self.own(b_, bid)
+        return bid
+
     def join(self, a_input, b_input, children=()):
         bid = self.add('operator_join', {'STRING1': a_input, 'STRING2': b_input})
         for c in children:
@@ -155,31 +165,33 @@ def ask_into(b, question, var):
     return [ask, b.set_var(var, [3, answer, [10, '']], reporter=answer)]
 
 
-def build_setup(b, bug=None):
-    """遊戲開始前：問要玩幾輪、範圍最小／最大，最小沒有比最大小就重問。回傳積木串。"""
-    blocks = [] if bug == 'fixed-3' else ask_into(b, '要玩幾輪？', '總輪數')
-    blocks += ask_into(b, '範圍最小的數字是？', '最小數字')
-    blocks += ask_into(b, '範圍最大的數字是？', '最大數字')
-    if bug == 'no-guard':
+def build_setup(b, bug=None, guarded=False):
+    """遊戲開始前的設定。回傳積木串。
+    W14：問範圍最小／最大。guarded=True（W15起）：先問要玩幾輪，最小沒有比最大小就重問。"""
+    blocks = ask_into(b, '請輸入要玩次數', '總輪數') if guarded and bug != 'fixed-3' else []
+    blocks += ask_into(b, '請輸入範圍最小值', '最小值')
+    blocks += ask_into(b, '請輸入範圍最大值', '最大值')
+    if not guarded or bug == 'no-guard':
         return blocks
     guard = b.add('control_repeat_until')
-    cond = b.compare('operator_lt', '最小數字', '最大數字')
+    cond = b.compare('operator_lt', '最小值', '最大值')
     b.blocks[guard]['inputs']['CONDITION'] = [2, cond]
     b.own(cond, guard)
     b.substack(guard, [b.say_secs(b.text(GUARD_MSG))]
-               + ask_into(b, '範圍最小的數字是？', '最小數字')
-               + ask_into(b, '範圍最大的數字是？', '最大數字'))
+               + ask_into(b, '請輸入範圍最小值', '最小值')
+               + ask_into(b, '請輸入範圍最大值', '最大值'))
     return blocks + [guard]
 
 
-def build_round(b, bug=None):
-    """W14 的一輪猜數字（W13 加上範圍提示）。回傳 (每輪開始的設定, 其他積木)。"""
+def build_round(b, bug=None, range_check=False):
+    """一輪猜數字（W13 加上範圍提示）。回傳 (每輪開始的設定, 其他積木)。
+    range_check=True（W15起）：猜的數字不在下限～上限之間就說提醒，這次不算。"""
     if bug == 'fixed-range':
         rand = b.add('operator_random', {'FROM': [1, [4, '1']], 'TO': [1, [4, '100']]})
         low_in, high_in = b.text(1), b.text(100)
     else:
-        rand = b.add('operator_random', {'FROM': b.var_in('最小數字'), 'TO': b.var_in('最大數字')})
-        low_in, high_in = b.var_in('最小數字'), b.var_in('最大數字')
+        rand = b.add('operator_random', {'FROM': b.var_in('最小值'), 'TO': b.var_in('最大值')})
+        low_in, high_in = b.var_in('最小值'), b.var_in('最大值')
     set_answer = b.set_var('答案', [3, rand, [10, '']], reporter=rand)
     set_count = b.set_var('次數', b.text(0))
     set_guess = b.set_var('猜測', b.text(0))
@@ -190,8 +202,8 @@ def build_round(b, bug=None):
     cond = b.compare('operator_equals', '猜測', '答案')
     b.blocks[inner_loop]['inputs']['CONDITION'] = [2, cond]
     b.own(cond, inner_loop)
-    question = b.join_all([('text', '請輸入 '), ('var', '下限'), ('text', '~'),
-                           ('var', '上限'), ('text', ' 之中的猜測數字')])
+    question = b.join_all([('text', '請輸入 '), ('var', '下限'), ('text', ' ~ '),
+                           ('var', '上限'), ('text', ' 之間的猜測數字')])
     ask = b.add('sensing_askandwait', {'QUESTION': [3, question, [10, '']]})
     b.own(question, ask)
     answer = b.add('sensing_answer')
@@ -205,7 +217,11 @@ def build_round(b, bug=None):
         small_body.append(b.set_var(small_target, b.var_in('猜測')))
     too_big = b.if_then(b.compare('operator_gt', '猜測', '答案'), big_body)
     too_small = b.if_then(b.compare('operator_lt', '猜測', '答案'), small_body)
-    b.substack(inner_loop, [ask, store, count, too_big, too_small])
+    judge = [count, too_big, too_small]
+    if range_check and bug != 'no-range-check':
+        out_of_range = b.or_(b.compare('operator_lt', '猜測', '下限'), b.compare('operator_gt', '猜測', '上限'))
+        judge = [b.if_else(out_of_range, [b.say_secs(b.text(RANGE_MSG))], judge)]
+    b.substack(inner_loop, [ask, store] + judge)
 
     j1 = b.join(b.text('答對了！你猜了'), b.var_in('次數'))
     j2 = b.join([3, j1, [10, '']], b.text('次'), children=[j1])
@@ -226,23 +242,23 @@ def say_game_over(b, secs):
     return say_end
 
 
-def rounds_loop(b, body, bug=None):
-    """重複（總輪數）次。"""
-    times = [1, [6, '3']] if bug == 'fixed-3' else [3, [12, '總輪數', b.vars['總輪數']], [6, '10']]
+def rounds_loop(b, body, use_var=False):
+    """W14 重複3次；use_var=True（W15起）重複（總輪數）次。"""
+    times = [3, [12, '總輪數', b.vars['總輪數']], [6, '10']] if use_var else [1, [6, '3']]
     outer = b.add('control_repeat', {'TIMES': times})
     b.substack(outer, body)
     return outer
 
 
-def build_script(b, bug=None):
+def build_script(b, bug=None, guarded=False, range_check=False, use_var=False):
     hat = b.add('event_whenflagclicked', top=(50, 50))
     clear = b.add('data_deletealloflist', fields=dict(LIST_FIELD))
-    before_outer = [clear] + build_setup(b, bug)
-    setup, rest = build_round(b, bug)
+    before_outer = [clear] + build_setup(b, bug, guarded)
+    setup, rest = build_round(b, bug, range_check)
     if bug == 'reset-outside':
         before_outer += setup[3:]
         setup = setup[:3]
-    outer = rounds_loop(b, setup + rest, bug)
+    outer = rounds_loop(b, setup + rest, use_var)
     b.chain(hat, before_outer + [outer, say_game_over(b, secs=False)], under_hat=True)
 
 
