@@ -143,7 +143,7 @@ summary: 期末專題第三步：每一輪開始，玩家自己決定數字範�
 記得在Scratch網站上**按「儲存」**，下週要接著做。
 
 <div class="submit-box">
-<a class="submit-button" href="https://scratchy-jy4i.onrender.com/submit/PLACEHOLDER_ASSIGNMENT_ID" target="_blank" rel="noopener">前往「範圍行動任務繳交」→</a>
+<a class="submit-button" href="https://scratchy-jy4i.onrender.com/submit/cmxcxrq5f0000ei1wrg7qfyhv" target="_blank" rel="noopener">前往「範圍行動任務繳交」→</a>
 <p>會另開新分頁，頁面最上方會寫<strong>「W14猜數字遊戲三」</strong>，看到這個標題就代表到了對的地方。</p>
 </div>
 
