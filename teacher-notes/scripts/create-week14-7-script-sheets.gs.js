@@ -12,7 +12,8 @@
  *   第5列：表頭　格｜負責人｜場景｜畫面｜台詞1｜台詞2｜台詞3｜資料根據
  *   （2026-12-01加了台詞3；12/01之前建好的10班試算表，執行一次 addLine3Column() 補上）
  *   第6～9列：第1格・起～第4格・合
- *   第11～14列：第4格還要寫：大數字、提醒、資料來源
+ *   第11～14列：第4格的大數字和提醒（第4格的人寫）：大數字、提醒、資料來源
+ *   （2026-12-01改了第11列的標題；之前建好的試算表執行一次 renameEndingTitle() 更新）
  * 擋得住的規則（資料驗證，輸入不符合會被拒絕）：
  *   - 台詞：「誰：說的話」，說的話15個字以內
  *   - 提醒：10個字以內
@@ -116,7 +117,7 @@ var HEADER_NOTES = [
   '格式「誰：說的話」，例如「小安：十秒而已，好啊」，說的話15個字以內',
   '沒有第二句就空著，格式同台詞1',
   '沒有第三句就空著，格式同台詞1',
-  '第1～3格：參考資料筆記「一、案例經過」的哪一點。第4格：用了誰的宣傳單',
+  '第1～3格：參考資料筆記「一、案例經過」的哪一點。第4格：用了誰的宣傳單或「我們發現」',
 ];
 
 var COLUMN_WIDTHS = [90, 150, 110, 300, 200, 200, 200, 220];
@@ -187,7 +188,7 @@ function buildGroupSheet(sheet, group, members) {
 
   sheet.getRange(FIRST_PANEL_ROW, 5, PANELS.length, LINE_COLUMNS).setDataValidation(lineRule('E'));
 
-  sheet.getRange(ENDING_ROWS.title, 1).setValue('第4格還要寫').setFontWeight('bold');
+  setEndingTitle(sheet);
   sheet
     .getRange(ENDING_ROWS.bigNumber, 1, 3, 1)
     .setValues([['大數字'], ['提醒'], ['資料來源']])
@@ -195,7 +196,7 @@ function buildGroupSheet(sheet, group, members) {
   [ENDING_ROWS.bigNumber, ENDING_ROWS.remind, ENDING_ROWS.source].forEach(function (row) {
     sheet.getRange(row, 2, 1, 3).merge();
   });
-  sheet.getRange(ENDING_ROWS.bigNumber, 2).setNote('從組員的宣傳單選一個，換成好懂的說法，例如：每5人就有2人');
+  setEndingNotes(sheet);
   sheet.getRange(ENDING_ROWS.remind, 2).setDataValidation(
     SpreadsheetApp.newDataValidation()
       .requireFormulaSatisfied('=LEN(B' + ENDING_ROWS.remind + ')<=10')
@@ -203,7 +204,6 @@ function buildGroupSheet(sheet, group, members) {
       .setHelpText('提醒要叫大家去做一件事，10個字以內，例如：驗證碼，誰問都不給')
       .build()
   );
-  sheet.getRange(ENDING_ROWS.source, 2).setNote('跟宣傳單上的一樣，例如：本班問卷（20人）、兒福聯盟2020調查');
 
   COLUMN_WIDTHS.forEach(function (w, i) {
     sheet.setColumnWidth(i + 1, w);
@@ -253,6 +253,40 @@ function addLine3Column() {
       sheet.setColumnWidth(7, 200);
       sheet.getRange(1, 7, ENDING_ROWS.source, 1).setWrap(true).setVerticalAlignment('top');
       Logger.log(cls + ' ' + group + '　✓ 已加上台詞3');
+    });
+  });
+}
+
+var ENDING_TITLE = '第4格的大數字和提醒（第4格的人寫）';
+
+/** 第11列小標題：字比A欄寬，合併A～D欄才不會擠成好幾行 */
+function setEndingTitle(sheet) {
+  var range = sheet.getRange(ENDING_ROWS.title, 1, 1, 4);
+  range.merge();
+  range.setValue(ENDING_TITLE).setFontWeight('bold').setWrap(false);
+}
+
+/** 第4格三個欄位的提示（2026-12-01放寬：宣傳單沒做完、或707沒做宣傳單，可以用第十週的「我們發現」） */
+function setEndingNotes(sheet) {
+  sheet.getRange(ENDING_ROWS.bigNumber, 2).setNote('從組員的宣傳單或「我們發現」選一個數字，換成好懂的說法，例如：每5人就有2人');
+  sheet.getRange(ENDING_ROWS.source, 2).setNote('這個數字從哪裡來，例如：本班問卷（20人）、兒福聯盟2020調查');
+  sheet.getRange(5, HEADER.indexOf('資料根據') + 1).setNote(HEADER_NOTES[HEADER.indexOf('資料根據')]);
+}
+
+/** 2026-12-01 更新已經建好的試算表：第11列「第4格還要寫」改成 ENDING_TITLE，
+ *  第4格欄位和「資料根據」的提示改成「宣傳單或我們發現」。重複執行也不會出錯 */
+function renameEndingTitle() {
+  var props = PropertiesService.getScriptProperties();
+  CLASSES.forEach(function (cls) {
+    var id = props.getProperty('sheet_' + cls);
+    if (!id) return;
+    var ss = SpreadsheetApp.openById(id);
+    groupsOf(cls).forEach(function (group) {
+      var sheet = ss.getSheetByName(group);
+      if (!sheet) return;
+      setEndingTitle(sheet);
+      setEndingNotes(sheet);
+      Logger.log(cls + ' ' + group + '　✓ 已更新第4格標題和提示');
     });
   });
 }
