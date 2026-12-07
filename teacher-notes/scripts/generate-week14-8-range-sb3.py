@@ -7,26 +7,29 @@
     teacher-notes/week14-8-range-solution.sb3
 
 這週接續第十三週的專案（沒有起始專案），參考解答＝「W13 參考解答照講義改完」：
-- 一開始詢問「請輸入範圍最小值」「請輸入範圍最大值」，存進「最小值」「最大值」（W14 不做防呆，防呆在 W15）
+- 每一輪開始（重複3次裡面最上面）詢問「請輸入範圍最小值」「請輸入範圍最大值」，存進「最小值」「最大值」
+  （老師指定每輪重新設定範圍；W14 不做防呆，防呆在 W15）
 - 還是重複3次；答案改成隨機取數（最小值）到（最大值）
-- 新變數「下限」「上限」：每一輪開始（重複裡、重複直到之前）設為最小值、最大值
+- 新變數「下限」「上限」：每一輪問完範圍後（重複直到之前）設為最小值、最大值
 - 詢問改成「請輸入 （下限） ~ （上限） 之間的猜測數字」（老師的版本：變數前後都有空格）
 - 太大了 → 上限設為猜測；太小了 → 下限設為猜測
   （老師指定的說法：答案30、猜50 → 下一次問「請輸入 1 ~ 50 之間的猜測數字」，上限就是猜過的50）
 - 所有變數都建在舞台（適用於所有角色）
 
 Scratchy 作業要設定的「模擬玩家輸入」：
-    「詢問」依序回答：1, 200, 50, 75, 62, 56, 59, 60, 70, 60, 40, 50, 55, 60
-    「隨機取數」固定為：60
-前2個是範圍1~200（寫死1~100的作品上限是100）。三輪分別猜 6、2、4 次（清單 [6, 2, 4]）。
-第3輪只出現「太小了」，上限要維持200：下限／上限沒有每輪重設的作品會停在第2輪的70。
-跑完應該是：最小值 1、最大值 200、答案 60、猜測 60、次數 4、下限 55、上限 200、
+    「詢問」依序回答：1, 200, 50, 75, 62, 56, 59, 60, 1, 80, 70, 60, 30, 120, 40, 50, 55, 60
+    「隨機取數」固定為：60（三輪的範圍都包含60，Scratchy 才會照固定值給）
+三輪的範圍分別是 1~200、1~80、30~120，分別猜 6、2、4 次（清單 [6, 2, 4]）。
+只在最上面問一次範圍的作品，第2輪起回答錯位；寫死1~100的作品上限是100；
+第3輪只出現「太小了」，上限要維持120：下限／上限放在重複外面的作品會不一樣。
+跑完應該是：最小值 30、最大值 120、答案 60、猜測 60、次數 4、下限 55、上限 120、
 成績紀錄 [6, 2, 4]，角色說「遊戲結束！你玩了3輪」。
 
 這個檔案的 build_setup／build_round／rounds_loop 也給 W15（防呆）、W16（排序）的腳本 import，
 所以有 guarded／range_check／use_var 這些參數；W14 自己都用預設值。
 
 --bug 只給驗證用（模擬常見錯誤，確認 Scratchy 抓得到）：
+    range-outside  範圍只在最上面問一次（沒有放進重複裡）
     reset-outside  「下限、上限設為最小／最大值」放在重複外面（第二輪起範圍沒有重來）
     swapped        太大了改下限、太小了改上限（改反了）
     no-update      詢問有用下限／上限，但猜完沒有更新
@@ -50,7 +53,7 @@ VARS = {
 LIST_NAME = '成績紀錄'
 LIST_ID = 'list-record-013'
 LIST_FIELD = {'LIST': [LIST_NAME, LIST_ID]}
-BUGS = {'reset-outside', 'swapped', 'no-update', 'fixed-range'}
+BUGS = {'range-outside', 'reset-outside', 'swapped', 'no-update', 'fixed-range'}
 GUARD_MSG = '最小數字需小於最大數字！請重新輸入'  # W15 防呆用
 RANGE_MSG = '不在範圍內！請重新輸入'  # W15 防呆用
 
@@ -166,21 +169,23 @@ def ask_into(b, question, var):
 
 
 def build_setup(b, bug=None, guarded=False):
-    """遊戲開始前的設定。回傳積木串。
-    W14：問範圍最小／最大。guarded=True（W15起）：先問要玩幾輪，最小沒有比最大小就重問。"""
-    blocks = ask_into(b, '請輸入要玩次數', '總輪數') if guarded and bug != 'fixed-3' else []
-    blocks += ask_into(b, '請輸入範圍最小值', '最小值')
-    blocks += ask_into(b, '請輸入範圍最大值', '最大值')
-    if not guarded or bug == 'no-guard':
-        return blocks
-    guard = b.add('control_repeat_until')
-    cond = b.compare('operator_lt', '最小值', '最大值')
-    b.blocks[guard]['inputs']['CONDITION'] = [2, cond]
-    b.own(cond, guard)
-    b.substack(guard, [b.say_secs(b.text(GUARD_MSG))]
-               + ask_into(b, '請輸入範圍最小值', '最小值')
-               + ask_into(b, '請輸入範圍最大值', '最大值'))
-    return blocks + [guard]
+    """遊戲設定。回傳 (重複外面的積木, 每一輪最上面的積木)。
+    W14：每一輪開始都問範圍最小／最大（老師2026-12-07指定每輪重新設定）。
+    guarded=True（W15起）：重複外面先問要玩幾輪；每輪問完範圍，最小沒有比最大小就重問。"""
+    outside = ask_into(b, '請輸入要玩次數', '總輪數') if guarded and bug != 'fixed-3' else []
+    inside = ask_into(b, '請輸入範圍最小值', '最小值') + ask_into(b, '請輸入範圍最大值', '最大值')
+    if guarded and bug != 'no-guard':
+        guard = b.add('control_repeat_until')
+        cond = b.compare('operator_lt', '最小值', '最大值')
+        b.blocks[guard]['inputs']['CONDITION'] = [2, cond]
+        b.own(cond, guard)
+        b.substack(guard, [b.say_secs(b.text(GUARD_MSG))]
+                   + ask_into(b, '請輸入範圍最小值', '最小值')
+                   + ask_into(b, '請輸入範圍最大值', '最大值'))
+        inside.append(guard)
+    if bug == 'range-outside':
+        return outside + inside, []
+    return outside, inside
 
 
 def build_round(b, bug=None, range_check=False):
@@ -253,12 +258,13 @@ def rounds_loop(b, body, use_var=False):
 def build_script(b, bug=None, guarded=False, range_check=False, use_var=False):
     hat = b.add('event_whenflagclicked', top=(50, 50))
     clear = b.add('data_deletealloflist', fields=dict(LIST_FIELD))
-    before_outer = [clear] + build_setup(b, bug, guarded)
+    outside, ask_range = build_setup(b, bug, guarded)
+    before_outer = [clear] + outside
     setup, rest = build_round(b, bug, range_check)
     if bug == 'reset-outside':
         before_outer += setup[3:]
         setup = setup[:3]
-    outer = rounds_loop(b, setup + rest, use_var)
+    outer = rounds_loop(b, ask_range + setup + rest, use_var)
     b.chain(hat, before_outer + [outer, say_game_over(b, secs=False)], under_hat=True)
 
 
