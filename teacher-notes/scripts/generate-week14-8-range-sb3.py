@@ -1,0 +1,240 @@
+"""產生第十四週（8年級）範圍行動的參考解答 .sb3（Scratchy 建立作業時用這份）。
+
+用法（在 repo 根目錄執行）：
+    python teacher-notes/scripts/generate-week14-8-range-sb3.py [輸出路徑] [--bug 名稱]
+
+預設輸出：
+    teacher-notes/week14-8-range-solution.sb3
+
+這週接續第十三週的專案（沒有起始專案），參考解答＝「W13 參考解答照講義改完」：
+- 新變數「下限」「上限」建在舞台（適用於所有角色）
+- 每一輪開始（重複3次裡、重複直到之前）：下限設為1、上限設為100
+- 詢問改成「請輸入 （下限）~（上限） 之中的猜測數字」
+- 太大了 → 上限設為猜測；太小了 → 下限設為猜測
+  （老師指定的說法：答案30、猜50 → 下一次問「請輸入 1~50 之中的猜測數字」，上限就是猜過的50）
+
+Scratchy 作業要設定的「模擬玩家輸入」（第3輪跟W13不一樣，刻意只猜太小）：
+    「詢問」依序回答：50, 75, 62, 56, 59, 60, 70, 60, 40, 50, 55, 60
+    「隨機取數」固定為：60
+三輪分別猜 6、2、4 次（清單一樣是 [6, 2, 4]，W15 拿來排序）。
+第3輪只出現「太小了」，上限要維持100——下限／上限沒有每輪重設的作品，上限會停在第2輪的70，比對得出來。
+跑完應該是：答案 60、猜測 60、次數 4、下限 55、上限 100、成績紀錄 [6, 2, 4]，角色說「遊戲結束！你玩了3輪」。
+
+--bug 只給驗證用（模擬常見錯誤，確認 Scratchy 抓得到）：
+    reset-outside  「下限設為1、上限設為100」放在重複3次外面（第二輪起範圍沒有重來）
+    swapped        太大了改下限、太小了改上限（改反了）
+    no-update      詢問有用下限／上限，但猜完沒有更新（一直是1~100）
+"""
+
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+ASSET_SOURCE = ROOT / 'materials' / 'week6-8-scan-starter.sb3'
+
+SPRITE = 'Sprite1'
+VARS = {
+    '答案': 'var-answer-012', '猜測': 'var-guess-012', '次數': 'var-count-012',
+    '下限': 'var-low-014', '上限': 'var-high-014',
+}
+LIST_NAME = '成績紀錄'
+LIST_ID = 'list-record-013'
+LIST_FIELD = {'LIST': [LIST_NAME, LIST_ID]}
+ROUNDS = 3
+BUGS = {'reset-outside', 'swapped', 'no-update'}
+
+
+class Blocks:
+    def __init__(self, vars_, prefix='g14'):
+        self.blocks = {}
+        self.n = 0
+        self.vars = vars_
+        self.prefix = prefix
+
+    def add(self, opcode, inputs=None, fields=None, top=None):
+        self.n += 1
+        bid = f'{self.prefix}_{self.n}'
+        self.blocks[bid] = {
+            'opcode': opcode, 'next': None, 'parent': None,
+            'inputs': inputs or {}, 'fields': fields or {},
+            'shadow': False, 'topLevel': top is not None,
+        }
+        if top is not None:
+            self.blocks[bid]['x'], self.blocks[bid]['y'] = top
+        return bid
+
+    def chain(self, parent, ids, under_hat=False):
+        if under_hat:
+            self.blocks[parent]['next'] = ids[0]
+        prev = parent
+        for k, bid in enumerate(ids):
+            self.blocks[bid]['parent'] = prev
+            if k > 0:
+                self.blocks[prev]['next'] = bid
+            prev = bid
+        return ids[0]
+
+    def own(self, child, parent):
+        self.blocks[child]['parent'] = parent
+        return child
+
+    def substack(self, container, body):
+        self.blocks[container]['inputs']['SUBSTACK'] = [2, self.chain(container, body)]
+
+    @staticmethod
+    def text(v):
+        return [1, [10, str(v)]]
+
+    def var_in(self, name):
+        return [3, [12, name, self.vars[name]], [10, '']]
+
+    def index_var(self, name):
+        return [3, [12, name, self.vars[name]], [7, '1']]
+
+    def set_var(self, name, value_input, reporter=None):
+        bid = self.add('data_setvariableto', {'VALUE': value_input}, {'VARIABLE': [name, self.vars[name]]})
+        if reporter:
+            self.own(reporter, bid)
+        return bid
+
+    def change_var(self, name, by=1):
+        return self.add('data_changevariableby', {'VALUE': [1, [4, str(by)]]},
+                        {'VARIABLE': [name, self.vars[name]]})
+
+    def compare(self, opcode, a, b_):
+        return self.add(opcode, {'OPERAND1': self.var_in(a), 'OPERAND2': self.var_in(b_)})
+
+    def say_secs(self, message_input, reporter=None):
+        bid = self.add('looks_sayforsecs', {'MESSAGE': message_input, 'SECS': [1, [4, '2']]})
+        if reporter:
+            self.own(reporter, bid)
+        return bid
+
+    def if_then(self, cond, body):
+        bid = self.add('control_if', {'CONDITION': [2, cond]})
+        self.own(cond, bid)
+        self.substack(bid, body)
+        return bid
+
+    def join(self, a_input, b_input, children=()):
+        bid = self.add('operator_join', {'STRING1': a_input, 'STRING2': b_input})
+        for c in children:
+            self.own(c, bid)
+        return bid
+
+    def join_all(self, parts):
+        """parts：每個是 ('text', 字) 或 ('var', 變數名)。由右往左包成巢狀字串組合。"""
+        def as_input(p):
+            return self.text(p[1]) if p[0] == 'text' else self.var_in(p[1])
+        right = as_input(parts[-1])
+        child = None
+        for p in reversed(parts[:-1]):
+            child = self.join(as_input(p), right, children=[child] if child else [])
+            right = [3, child, [10, '']]
+        return child
+
+
+def build_round(b, bug=None):
+    """W14 的一輪猜數字（W13 加上範圍提示）。回傳 (每輪開始的設定, 其他積木)。"""
+    rand = b.add('operator_random', {'FROM': [1, [4, '1']], 'TO': [1, [4, '100']]})
+    set_answer = b.set_var('答案', [3, rand, [10, '']], reporter=rand)
+    set_count = b.set_var('次數', b.text(0))
+    set_guess = b.set_var('猜測', b.text(0))
+    set_low = b.set_var('下限', b.text(1))
+    set_high = b.set_var('上限', b.text(100))
+
+    inner_loop = b.add('control_repeat_until')
+    cond = b.compare('operator_equals', '猜測', '答案')
+    b.blocks[inner_loop]['inputs']['CONDITION'] = [2, cond]
+    b.own(cond, inner_loop)
+    question = b.join_all([('text', '請輸入 '), ('var', '下限'), ('text', '~'),
+                           ('var', '上限'), ('text', ' 之中的猜測數字')])
+    ask = b.add('sensing_askandwait', {'QUESTION': [3, question, [10, '']]})
+    b.own(question, ask)
+    answer = b.add('sensing_answer')
+    store = b.set_var('猜測', [3, answer, [10, '']], reporter=answer)
+    count = b.change_var('次數')
+    big_target, small_target = ('下限', '上限') if bug == 'swapped' else ('上限', '下限')
+    big_body = [b.say_secs(b.text('太大了'))]
+    small_body = [b.say_secs(b.text('太小了'))]
+    if bug != 'no-update':
+        big_body.append(b.set_var(big_target, b.var_in('猜測')))
+        small_body.append(b.set_var(small_target, b.var_in('猜測')))
+    too_big = b.if_then(b.compare('operator_gt', '猜測', '答案'), big_body)
+    too_small = b.if_then(b.compare('operator_lt', '猜測', '答案'), small_body)
+    b.substack(inner_loop, [ask, store, count, too_big, too_small])
+
+    j1 = b.join(b.text('答對了！你猜了'), b.var_in('次數'))
+    j2 = b.join([3, j1, [10, '']], b.text('次'), children=[j1])
+    say_round = b.say_secs([3, j2, [10, '']], reporter=j2)
+    add_record = b.add('data_addtolist', {'ITEM': b.var_in('次數')}, dict(LIST_FIELD))
+    setup = [set_answer, set_count, set_guess, set_low, set_high]
+    return setup, [inner_loop, say_round, add_record]
+
+
+def say_game_over(b, secs):
+    ln = b.add('data_lengthoflist', fields=dict(LIST_FIELD))
+    e1 = b.join(b.text('遊戲結束！你玩了'), [3, ln, [10, '']], children=[ln])
+    e2 = b.join([3, e1, [10, '']], b.text('輪'), children=[e1])
+    if secs:
+        return b.say_secs([3, e2, [10, '']], reporter=e2)
+    say_end = b.add('looks_say', {'MESSAGE': [3, e2, [10, '']]})
+    b.own(e2, say_end)
+    return say_end
+
+
+def build_script(b, bug=None):
+    hat = b.add('event_whenflagclicked', top=(50, 50))
+    clear = b.add('data_deletealloflist', fields=dict(LIST_FIELD))
+    setup, rest = build_round(b, bug)
+    before_outer = [clear]
+    if bug == 'reset-outside':
+        before_outer += setup[3:]
+        setup = setup[:3]
+    outer = b.add('control_repeat', {'TIMES': [1, [6, str(ROUNDS)]]})
+    b.substack(outer, setup + rest)
+    b.chain(hat, before_outer + [outer, say_game_over(b, secs=False)], under_hat=True)
+
+
+def build_project(blocks, vars_):
+    src = json.loads(zipfile.ZipFile(ASSET_SOURCE).read('project.json').decode('utf-8'))
+    stage, sprite = src['targets'][0], src['targets'][1]
+    stage = {
+        **stage,
+        'variables': {vid: [name, 0] for name, vid in vars_.items()},
+        'lists': {LIST_ID: [LIST_NAME, []]},
+    }
+    sprite = {**sprite, 'name': SPRITE, 'variables': {}, 'lists': {}, 'blocks': blocks, 'x': 0, 'y': 0}
+    return {**src, 'targets': [stage, sprite], 'monitors': []}
+
+
+def write_sb3(project, out):
+    src = zipfile.ZipFile(ASSET_SOURCE)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('project.json', json.dumps(project, ensure_ascii=False))
+        for name in src.namelist():
+            if name != 'project.json':
+                z.writestr(name, src.read(name))
+    print(f'寫出 {out}')
+
+
+def parse_args(bugs, default_out):
+    argv = sys.argv[1:]
+    bug = None
+    if '--bug' in argv:
+        i = argv.index('--bug')
+        bug = argv[i + 1]
+        del argv[i:i + 2]
+        if bug not in bugs:
+            sys.exit(f'--bug 只能是：{", ".join(sorted(bugs))}')
+    return bug, (Path(argv[0]) if argv else default_out)
+
+
+if __name__ == '__main__':
+    bug, out = parse_args(BUGS, ROOT / 'teacher-notes' / 'week14-8-range-solution.sb3')
+    b = Blocks(VARS)
+    build_script(b, bug)
+    write_sb3(build_project(b.blocks, VARS), out)
