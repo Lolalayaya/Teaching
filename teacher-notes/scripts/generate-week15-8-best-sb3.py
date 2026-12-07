@@ -6,18 +6,18 @@
 預設輸出：
     teacher-notes/week15-8-best-solution.sb3
 
-這週接續第十四週的專案，參考解答＝「W14 參考解答照講義改完」（一輪遊戲直接沿用
-generate-week14-8-range-sb3.py 的 build_round，含下限／上限範圍提示）：
+這週接續第十四週的專案，參考解答＝「W14 參考解答照講義改完」（遊戲設定、一輪遊戲直接沿用
+generate-week14-8-range-sb3.py 的 build_setup／build_round／rounds_loop）：
 - 最後「說出遊戲結束…」改成「說出…持續2秒」
 - 重複3次的下面接選擇排序（由小到大：比較用「＜」，變數叫「最小值位置」）
 - 最後說「最佳成績：猜（成績紀錄的第1項）次」
 - 新變數 輪次、i、最小值位置、暫存 都建在舞台（適用於所有角色）
 
 Scratchy 作業的「模擬玩家輸入」跟 W14 完全一樣：
-    「詢問」依序回答：50, 75, 62, 56, 59, 60, 70, 60, 40, 50, 55, 60
+    「詢問」依序回答：4, 200, 1, 1, 200, 50, 75, 62, 56, 59, 60, 70, 60, 40, 50, 55, 60, 30, 50, 60
     「隨機取數」固定為：60
-三輪分別猜 6、2、4 次，排序前清單 [6, 2, 4]。跑完應該是：
-成績紀錄 [2, 4, 6]、輪次 3、i 3、最小值位置 3、暫存 6、下限 55、上限 100，角色說「最佳成績：猜2次」。
+四輪分別猜 6、2、4、3 次，排序前清單 [6, 2, 4, 3]（要排兩輪才排好，只排一輪是 [2, 6, 4, 3]）。跑完應該是：
+成績紀錄 [2, 3, 4, 6]、輪次 4、i 4、最小值位置 3、暫存 4、下限 50、上限 200，角色說「最佳成績：猜2次」。
 
 --bug 只給驗證用（模擬常見錯誤，確認 Scratchy 抓得到）：
     gt             比較符號沒改，還是「＞」（排成由大到小）
@@ -111,13 +111,13 @@ def build_script(b, bug=None):
     hat = b.add('event_whenflagclicked', top=(50, 50))
     clear = b.add('data_deletealloflist', fields=dict(LIST_FIELD))
 
+    game_setup = w14.build_setup(b)
     setup, rest = w14.build_round(b)
     round_body = setup + rest
     sort_blocks = build_sort(b, bug)
     if bug == 'sort-inside':
         round_body += sort_blocks
-    outer = b.add('control_repeat', {'TIMES': [1, [6, str(w14.ROUNDS)]]})
-    b.substack(outer, round_body)
+    outer = w14.rounds_loop(b, round_body)
 
     # 遊戲結束改成「說出…持續2秒」，不然馬上被最佳成績蓋掉
     say_end = w14.say_game_over(b, secs=True)
@@ -133,7 +133,7 @@ def build_script(b, bug=None):
     b.own(k2, say_best)
 
     after = [say_end] + ([] if bug == 'sort-inside' else sort_blocks) + [say_best]
-    b.chain(hat, [clear, outer] + after, under_hat=True)
+    b.chain(hat, [clear] + game_setup + [outer] + after, under_hat=True)
 
 
 if __name__ == '__main__':
