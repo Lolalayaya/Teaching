@@ -14,10 +14,10 @@ generate-week15-8-guard-sb3.py 的 build_setup／build_round／rounds_loop）：
 - 新變數 輪次、i、最小值位置、暫存 都建在舞台（適用於所有角色）
 
 Scratchy 作業的「模擬玩家輸入」跟 W15 完全一樣：
-    「詢問」依序回答：4, 200, 1, 1, 200, 50, 30, 75, 62, 56, 59, 60, 70, 90, 60, 40, 50, 55, 60, 30, 50, 60
+    「詢問」依序回答：4, 200, 1, 1, 200, 50, 30, 75, 62, 56, 59, 60, 1, 80, 70, 90, 60, 30, 120, 40, 50, 55, 60, 1, 100, 30, 50, 60
     「隨機取數」固定為：60
 四輪分別猜 6、2、4、3 次，排序前清單 [6, 2, 4, 3]（要排兩輪才排好，只排一輪是 [2, 6, 4, 3]）。跑完應該是：
-成績紀錄 [2, 3, 4, 6]、輪次 4、i 4、最小值位置 3、暫存 4、下限 50、上限 200，角色說「最佳成績：猜2次」。
+成績紀錄 [2, 3, 4, 6]、輪次 4、i 4、最小值位置 3、暫存 4、下限 50、上限 100，角色說「最佳成績：猜2次」。
 
 --bug 只給驗證用（模擬常見錯誤，確認 Scratchy 抓得到）：
     gt             比較符號沒改，還是「＞」（排成由大到小）
@@ -112,9 +112,9 @@ def build_script(b, bug=None):
     hat = b.add('event_whenflagclicked', top=(50, 50))
     clear = b.add('data_deletealloflist', fields=dict(LIST_FIELD))
 
-    game_setup = w15.build_setup(b)
+    game_setup, ask_range = w15.build_setup(b)
     setup, rest = w15.build_round(b)
-    round_body = setup + rest
+    round_body = ask_range + setup + rest
     sort_blocks = build_sort(b, bug)
     if bug == 'sort-inside':
         round_body += sort_blocks
