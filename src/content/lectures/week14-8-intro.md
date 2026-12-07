@@ -6,7 +6,8 @@ date: 2026-11-30
 semester: 115-1
 grades: ['8']
 classes: ['801', '802', '804', '806', '808']
-published: false
+published: true
+current: true
 tags: ["期末專題", "猜數字", "二分搜尋", "字串組合"]
 summary: 期末專題第三步：每一輪開始，玩家自己決定數字範圍，每猜一次，詢問就自動縮小成「請輸入 1 ~ 50 之間的猜測數字」。
 ---
