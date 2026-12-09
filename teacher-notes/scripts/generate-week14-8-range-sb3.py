@@ -172,7 +172,7 @@ def build_setup(b, bug=None, guarded=False):
     """遊戲設定。回傳 (重複外面的積木, 每一輪最上面的積木)。
     W14：每一輪開始都問範圍最小／最大（老師2026-12-07指定每輪重新設定）。
     guarded=True（W15起）：重複外面先問要玩幾輪；每輪問完範圍，最小沒有比最大小就重問。"""
-    outside = ask_into(b, '請輸入要玩次數', '總輪數') if guarded and bug != 'fixed-3' else []
+    outside = ask_into(b, '請輸入要玩幾輪', '總輪數') if guarded and bug != 'fixed-3' else []
     inside = ask_into(b, '請輸入範圍最小值', '最小值') + ask_into(b, '請輸入範圍最大值', '最大值')
     if guarded and bug != 'no-guard':
         guard = b.add('control_repeat_until')
