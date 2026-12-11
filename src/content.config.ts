@@ -53,6 +53,13 @@ const lectures = defineCollection({
     // general 課程講義 archive listing and should stay grade-wide so
     // students can always look back at old weeks regardless of pace.
     currentFor: z.array(z.string()).optional(),
+    // narrows which classes see this item in the general 課程講義 列表
+    // (homepage preview + /lectures/ archive index) WITHOUT touching the
+    // `classes` access gate above. Use when a class already has access (e.g.
+    // a few students who are ahead or catching up) but shouldn't have it
+    // show up as newly listed/announced for the whole class yet. Omit =
+    // listed for every class in `classes`.
+    listedFor: z.array(z.string()).optional(),
     ...audienceFields,
   }),
 });

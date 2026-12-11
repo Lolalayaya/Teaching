@@ -57,16 +57,23 @@ export function applyClassFilter() {
     // which classes still see that particular week pinned (holiday delays),
     // without touching the grades/classes audience gate used everywhere else.
     const currentFor = (item.dataset.currentFor ?? '').split(',').filter(Boolean);
+    // Only present on 課程講義 listing cards (homepage preview + /lectures/
+    // archive) — narrows which classes see this item listed there, without
+    // touching the `classes` access gate. Lets a class that already has
+    // page access (e.g. a few students catching up or ahead) open it via a
+    // direct link without it showing up as newly listed for the whole class.
+    const listedFor = (item.dataset.listedFor ?? '').split(',').filter(Boolean);
 
     const gradeMatches = grades.length === 0 || grades.includes(selection.grade);
     const classMatches = classes.length === 0 || classes.includes(code);
     const currentForMatches = currentFor.length === 0 || currentFor.includes(code);
+    const listedForMatches = listedFor.length === 0 || listedFor.includes(code);
     const published = item.dataset.published !== 'false';
     const unlocked = isUnlocked(item);
 
     item.classList.toggle(
       'is-filtered-out',
-      !(gradeMatches && classMatches && currentForMatches && published && unlocked)
+      !(gradeMatches && classMatches && currentForMatches && listedForMatches && published && unlocked)
     );
   });
 
