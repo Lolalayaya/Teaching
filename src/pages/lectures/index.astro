@@ -17,6 +17,7 @@ const lectures = (await getCollection('lectures')).sort((a, b) => b.data.order -
         data-audience
         data-grades={(lecture.data.grades ?? []).join(',')}
         data-classes={(lecture.data.classes ?? []).join(',')}
+        data-listed-for={(lecture.data.listedFor ?? []).join(',')}
         data-published={lecture.data.published === false ? 'false' : 'true'}
         data-unlock-after={lecture.data.unlock?.after?.toISOString() ?? ''}
         data-unlock-key={lecture.data.unlock?.storageKey ?? ''}
