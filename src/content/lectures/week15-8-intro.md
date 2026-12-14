@@ -155,7 +155,7 @@ summary: 期末專題第四步：玩家自己決定玩幾輪；範圍設反了�
 記得在Scratch網站上**按「儲存」**，下週要接著做。
 
 <div class="submit-box">
-<a class="submit-button" href="https://scratchy-jy4i.onrender.com/submit/PLACEHOLDER_ASSIGNMENT_ID" target="_blank" rel="noopener">前往「防呆行動任務繳交」→</a>
+<a class="submit-button" href="https://scratchy-jy4i.onrender.com/submit/cmxn0ex8u0000f51vw8rouka9" target="_blank" rel="noopener">前往「防呆行動任務繳交」→</a>
 <p>會另開新分頁，頁面最上方會寫<strong>「W15猜數字遊戲四」</strong>，看到這個標題就代表到了對的地方。</p>
 </div>
 

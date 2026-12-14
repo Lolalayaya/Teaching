@@ -1311,3 +1311,63 @@ a.submit-button:active {
   font-size: 1rem;
   padding: 0.2rem 0.75rem;
 }
+
+/* 段考入口（src/scripts/examEntry.js）：選座號 → 顯示該卷表單。卷別用大字標出，
+   方便老師巡堂時一眼對照學生畫面上的卷別。 */
+.exam-entry {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+}
+
+.exam-entry p {
+  margin: 0.5rem 0;
+}
+
+.exam-seat-select,
+.exam-entry input[type='text'] {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.exam-button {
+  font: inherit;
+  font-weight: 700;
+  padding: 0.45rem 1.1rem;
+  border: none;
+  border-radius: var(--radius-input);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent-fill);
+  cursor: pointer;
+}
+
+.exam-button:hover {
+  background: var(--color-accent-fill-hover);
+}
+
+.exam-link-button {
+  font: inherit;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.exam-paper-banner strong {
+  font-size: 1.6rem;
+  color: var(--color-ink);
+}
+
+.exam-note {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
