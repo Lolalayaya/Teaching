@@ -94,12 +94,14 @@ const hasAudienceGate = !isUnpublished && audienceClasses.length > 0;
   import { initAudienceGate, initClassOnlyBlocks, initClassCodeText } from '../../scripts/audienceGate.js';
   import { initSwapDemos } from '../../scripts/swapDemo.js';
   import { initSearchDemos } from '../../scripts/searchDemo.js';
+  import { initExamEntries } from '../../scripts/examEntry.js';
   initPublishGate();
   initAudienceGate();
   initClassOnlyBlocks();
   initClassCodeText();
   initSwapDemos();
   initSearchDemos();
+  initExamEntries();
 
   document.querySelectorAll('[data-unlock-wrapper]').forEach((wrapper) => {
     const el = wrapper as HTMLElement;

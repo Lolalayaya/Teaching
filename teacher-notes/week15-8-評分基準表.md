@@ -93,4 +93,4 @@
 
 807、803 上到這週時，記得加進`classes`。
 
-**待老師處理**：在Scratchy建立作業後，把網址貼進講義取代`PLACEHOLDER_ASSIGNMENT_ID`。
+Scratchy作業已建立（「W15猜數字遊戲四」，`/submit/cmxn0ex8u0000f51vw8rouka9`，2026-12-14），講義繳交連結已換上。
