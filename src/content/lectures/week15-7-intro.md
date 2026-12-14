@@ -5,9 +5,9 @@ order: 29
 date: 2026-12-07
 semester: 115-1
 grades: ['7']
-classes: ['703']
-published: false
-current: false
+classes: ['701', '702', '703', '704', '705', '706', '707', '709', '710']
+published: true
+current: true
 tags: ["資料處理應用專題", "四格漫畫", "Canva", "共編"]
 summary: 全組共用一份Canva漫畫檔，每人在自己那一頁照劇本放上人物、道具和背景，做到不看台詞也看得懂四格在演什麼。
 ---
