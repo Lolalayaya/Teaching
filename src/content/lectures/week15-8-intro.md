@@ -6,7 +6,8 @@ date: 2026-12-07
 semester: 115-1
 grades: ['8']
 classes: ['801', '802', '804', '806', '808']
-published: false
+published: true
+current: true
 tags: ["期末專題", "猜數字", "防呆", "重複直到", "如果否則"]
 summary: 期末專題第四步：玩家自己決定玩幾輪；範圍設反了、猜的數字超出範圍，小貓都會請玩家重新輸入。
 ---
