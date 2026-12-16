@@ -1,0 +1,271 @@
+---
+// 八年級期末「補充任務」闖關頁的共用外框。關卡內容由各頁傳入 config（src/content/bonus-*.config.json），
+// 互動在 src/scripts/bonusMissionPage.js。
+import '../styles/global.css';
+
+interface Props {
+  config: { title: string; subtitle: string };
+}
+const { config } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <title>{config.title}・{config.subtitle}</title>
+  </head>
+  <body class="mission">
+    <main class="stage" data-bonus>
+      <noscript>這個闖關需要開啟 JavaScript。</noscript>
+    </main>
+    <button type="button" class="reset-btn" data-reset title="重新開始" aria-label="從第1關重新開始">⟲</button>
+    <script type="application/json" id="bonus-config" set:html={JSON.stringify(config)} />
+    <script>
+      import '../scripts/bonusMissionPage.js';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  .mission {
+    margin: 0;
+    min-height: 100dvh;
+    background:
+      radial-gradient(circle at 50% -10%, color-mix(in oklch, var(--color-accent) 18%, transparent) 0%, transparent 60%),
+      var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mission .stage {
+    width: min(720px, calc(100vw - 32px));
+    padding: 2.5rem 0;
+  }
+
+  .mission .panel {
+    background: var(--color-paper-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 1.75rem;
+  }
+
+  .mission h1,
+  .mission h2 {
+    margin: 0 0 0.5rem;
+  }
+
+  .mission .subtitle,
+  .mission .level-index,
+  .mission .counter {
+    color: var(--color-muted);
+  }
+
+  .mission .prompt,
+  .mission .question {
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+
+  .mission .progress {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .mission .dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 999px;
+    background: var(--color-border);
+  }
+
+  .mission .dot.is-done {
+    background: var(--color-accent);
+  }
+
+  .mission .dot.is-now {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .mission .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin: 1rem 0;
+  }
+
+  .mission .btn-col {
+    display: grid;
+    gap: 0.6rem;
+    margin: 1rem 0;
+  }
+
+  .mission button,
+  .mission .field,
+  .mission .num-input {
+    font: inherit;
+    border-radius: var(--radius-input);
+    border: 1px solid var(--color-border);
+    padding: 0.55rem 0.9rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .mission button {
+    cursor: pointer;
+  }
+
+  .mission button:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .mission .primary-btn {
+    background: var(--color-accent-fill);
+    color: var(--color-on-accent-fill);
+    border-color: transparent;
+    font-weight: 600;
+  }
+
+  .mission .primary-btn:hover:not(:disabled) {
+    background: var(--color-accent-fill-hover);
+  }
+
+  .mission .choice-btn.is-wide {
+    text-align: left;
+  }
+
+  .mission .choice-btn:hover:not(:disabled),
+  .mission .slot-btn:hover {
+    border-color: var(--color-accent);
+  }
+
+  .mission .choice-btn.is-right {
+    border-color: var(--color-accent);
+    background: var(--color-accent-tint);
+  }
+
+  .mission .choice-btn.is-wrong {
+    opacity: 0.55;
+  }
+
+  .mission .num-input {
+    width: 9rem;
+  }
+
+  .mission .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 1rem 0;
+  }
+
+  .mission .card {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3rem;
+    height: 3.5rem;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-input);
+    border: 2px solid var(--color-border);
+    background: var(--color-paper);
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .mission .card.is-active {
+    border-color: var(--color-accent);
+    background: var(--color-accent-tint);
+  }
+
+  .mission .card.is-settled {
+    border-color: oklch(0.72 0.15 150);
+    color: oklch(0.8 0.15 150);
+  }
+
+  .mission .card.is-waiting {
+    opacity: 0.5;
+    min-width: 2.25rem;
+    height: 2.5rem;
+    font-size: 1rem;
+  }
+
+  .mission .slot-btn {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.45rem;
+    border-style: dashed;
+  }
+
+  .mission .hand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .mission .feedback {
+    min-height: 1.5em;
+    line-height: 1.7;
+  }
+
+  .mission .feedback.is-wrong {
+    color: oklch(0.75 0.16 40);
+  }
+
+  .mission .feedback.is-right {
+    color: oklch(0.8 0.15 150);
+  }
+
+  .mission .feedback.is-hint {
+    color: var(--color-accent-hover);
+  }
+
+  .mission .done-note {
+    border-left: 3px solid var(--color-accent);
+    padding-left: 0.75rem;
+  }
+
+  .mission .is-finale h1 {
+    font-size: 2.4rem;
+    color: var(--color-accent-hover);
+  }
+
+  .mission .reset-btn {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 999px;
+    opacity: 0.35;
+  }
+
+  .mission .reset-btn:hover,
+  .mission .reset-btn:focus-visible {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mission * {
+      transition-duration: 0ms !important;
+    }
+  }
+</style>

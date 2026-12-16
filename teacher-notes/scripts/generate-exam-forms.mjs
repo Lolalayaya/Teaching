@@ -4,6 +4,9 @@
 //   - teacher-notes/scripts/create-exam-7-forms.gs.js（七年級 A/B/C 三卷）
 //   - teacher-notes/scripts/create-exam-8-forms.gs.js（八年級 A/B/C 三卷）
 //   - teacher-notes/段考-卷別對照表.md（每班每個座號該考哪一卷）
+// 另外讀 teacher-notes/段考三-八年級-題目設計.md，產生：
+//   - teacher-notes/scripts/create-exam-final-8-forms.gs.js（八年級期末 W12～W16，A/B/C 三卷；
+//     合併成績時 807 只算前三區、換算成100分）
 //
 // 改了題目文件就重跑一次：node teacher-notes/scripts/generate-exam-forms.mjs
 //
@@ -17,16 +20,25 @@ import { examVersion, SALT, EXAM_VERSIONS } from '../../src/scripts/examVersion.
 
 const here = dirname(fileURLToPath(import.meta.url));
 const notesDir = join(here, '..');
-const source = readFileSync(join(notesDir, '段考-封閉式測驗題目設計.md'), 'utf8').replace(/\r\n/g, '\n');
+const readSource = (file) => readFileSync(join(notesDir, file), 'utf8').replace(/\r\n/g, '\n');
+const MIDTERM_SOURCE = '段考-封閉式測驗題目設計.md';
 
 const GRADES = {
   7: {
+    source: MIDTERM_SOURCE,
+    out: 'create-exam-7-forms.gs.js',
+    gradeDigit: 7,
+    seed: 7,
     heading: '## 七年級',
     title: '段考・七年級資料處理',
     classes: ['701', '702', '703', '704', '705', '706', '707', '708', '709', '710'],
     description: '範圍：第六週到第九週（Google表單、資料蒐集與資料筆記、Google試算表）。共25題單選，每題4分。',
   },
   8: {
+    source: MIDTERM_SOURCE,
+    out: 'create-exam-8-forms.gs.js',
+    gradeDigit: 8,
+    seed: 8,
     heading: '## 八年級',
     title: '段考・八年級演算法',
     classes: ['801', '802', '803', '804', '805', '806', '807', '808'],
@@ -34,12 +46,25 @@ const GRADES = {
       '範圍：第七週到第十週（選擇排序、循序搜尋與二分搜尋，以及它們的Scratch程式）。共25題單選，每題4分。' +
       '題目裡的排行榜都是「第1名分數最高」，由高到低排列。',
   },
+  'final-8': {
+    source: '段考三-八年級-題目設計.md',
+    out: 'create-exam-final-8-forms.gs.js',
+    gradeDigit: 8,
+    seed: 81,
+    heading: '## 八年級期末',
+    title: '段考三・八年級猜數字程式',
+    classes: ['801', '802', '803', '804', '805', '806', '807', '808'],
+    description: '範圍：第十二週到第十六週（用Scratch寫猜數字遊戲）。共25題單選，每題4分。',
+    // 807 只上到 W14：照樣寫整份卷，但 mergeResults 只算前3區（W12～W14），換算成100分
+    partial: { classes: ['807'], sections: 3 },
+  },
 };
 
 const clean = (text) => text.replace(/\*\*/g, '').replace(/`/g, '').trim();
 
 function parseGrade(grade) {
   const { heading } = GRADES[grade];
+  const source = readSource(GRADES[grade].source);
   const start = source.indexOf(heading);
   if (start < 0) throw new Error(`找不到 ${heading}`);
   const next = source.indexOf('\n## ', start + heading.length);
@@ -122,7 +147,7 @@ function buildData(grade, versions) {
   const data = {};
   const answerPositions = { A: 0, B: 0, C: 0, D: 0 };
   for (const v of EXAM_VERSIONS) {
-    const rand = rng(Number(grade) * 1000 + v.charCodeAt(0));
+    const rand = rng(GRADES[grade].seed * 1000 + v.charCodeAt(0));
     // 正確答案位置：每4題用一組打亂的 0,1,2,3，讓 A～D 出現次數接近
     let pool = [];
     const nextTarget = () => {
@@ -145,6 +170,58 @@ function buildData(grade, versions) {
 
 function gsFile(grade, data) {
   const g = GRADES[grade];
+  const d = g.gradeDigit;
+  const P = g.partial;
+  if (P) {
+    // 部分計分靠題目標題找出前幾區的題目，同一卷裡標題不能重複
+    for (const v of EXAM_VERSIONS) {
+      const titles = data[v].flatMap((sec) => sec.questions.map((q) => q.t));
+      if (new Set(titles).size !== titles.length) throw new Error(`${g.title} ${v}卷有重複的題目標題`);
+    }
+  }
+  const partialDoc = P
+    ? `
+ *    ${P.classes.join('、')} 只算前${P.sections}區的題目，換算成100分（「計分說明」欄會寫原始分數）。`
+    : '';
+  const partialVars = P
+    ? `
+
+// 沒上到後面幾週的班級：照樣寫整份卷，但分數只算前 PARTIAL_SECTIONS 區的題目，換算成100分
+var PARTIAL_CLASSES = ${JSON.stringify(P.classes)};
+var PARTIAL_SECTIONS = ${P.sections};
+
+function partialTitles(v) {
+  var titles = {};
+  VERSIONS[v].slice(0, PARTIAL_SECTIONS).forEach(function (sec) {
+    sec.questions.forEach(function (q) {
+      titles[q.t] = true;
+    });
+  });
+  return titles;
+}`
+    : '';
+  const scoreLoop = P
+    ? `        var score = 0;
+        var partialScore = 0;
+        var titles = partialTitles(v);
+        var partialCount = Object.keys(titles).length;
+        r.getGradableItemResponses().forEach(function (ir) {
+          var points = Number(ir.getScore()) || 0;
+          score += points;
+          if (titles[ir.getItem().getTitle()]) partialScore += points;
+        });`
+    : `        var score = 0;
+        r.getGradableItemResponses().forEach(function (ir) {
+          score += Number(ir.getScore()) || 0;
+        });`;
+  const partialApply = P
+    ? `
+        var note = '';
+        if (PARTIAL_CLASSES.indexOf(classCode) >= 0) {
+          note = '只算前' + PARTIAL_SECTIONS + '區（' + partialCount + '題），原始分數' + score;
+          score = Math.round((partialScore / (partialCount * POINTS)) * 100);
+        }`
+    : '';
   return `/**
  * ${g.title}・A／B／C 三卷段考表單 —— Google Apps Script
  *
@@ -168,17 +245,17 @@ function gsFile(grade, data) {
  *    （題目順序已自動設定為在每個區段內打亂；選項順序已由產生器預先打亂好。）
  * 4. 全部班級考完後，執行 mergeResults：把三卷的回覆合併到一張試算表
  *    （第一次會新建，之後重跑會覆蓋同一張），並標出「卷別不符」和「重複作答」。
- *    可以重複執行。
+ *    可以重複執行。${partialDoc}
  */
 
 var EXAM_TITLE = ${JSON.stringify(g.title)};
-var GRADE = ${JSON.stringify(String(grade))};
+var GRADE = ${JSON.stringify(String(d))};
 var DESCRIPTION = ${JSON.stringify(g.description)};
 var NAME_ITEM_TITLE = '班級座號姓名';
-var POINTS = 4;
+var POINTS = 4;${partialVars}
 
-/** 「班級座號姓名」格式：${grade}年級班級(${grade}01~${grade}10)_座號(01~27)_姓名(2~4個中文字)。 */
-var NAME_ID_PATTERN = '^${grade}(0[1-9]|10)_(0[1-9]|1[0-9]|2[0-7])_[一-龥]{2,4}$';
+/** 「班級座號姓名」格式：${d}年級班級(${d}01~${d}10)_座號(01~27)_姓名(2~4個中文字)。 */
+var NAME_ID_PATTERN = '^${d}(0[1-9]|10)_(0[1-9]|1[0-9]|2[0-7])_[一-龥]{2,4}$';
 
 // t = 題目，o = 選項（已打亂），a = 正確選項的位置（0 起算），n = 題號（三卷同題號考同一個觀念）
 var VERSIONS = ${JSON.stringify(data, null, 2)};
@@ -200,12 +277,12 @@ function createForms() {
     var nameItem = form.addTextItem();
     nameItem
       .setTitle(NAME_ITEM_TITLE)
-      .setHelpText('格式：班級_座號_姓名，例如 ${grade}10_06_王小明（座號一定要兩位數）。')
+      .setHelpText('格式：班級_座號_姓名，例如 ${d}10_06_王小明（座號一定要兩位數）。')
       .setRequired(true)
       .setValidation(
         FormApp.createTextValidation()
           .requireTextMatchesPattern(NAME_ID_PATTERN)
-          .setHelpText('格式不對：請照「班級_座號_姓名」填寫，例如 ${grade}10_06_王小明')
+          .setHelpText('格式不對：請照「班級_座號_姓名」填寫，例如 ${d}10_06_王小明')
           .build()
       );
 
@@ -268,14 +345,11 @@ function mergeResults() {
         r.getItemResponses().forEach(function (ir) {
           if (ir.getItem().getTitle() === NAME_ITEM_TITLE) id = String(ir.getResponse()).trim();
         });
-        var score = 0;
-        r.getGradableItemResponses().forEach(function (ir) {
-          score += Number(ir.getScore()) || 0;
-        });
+${scoreLoop}
         var parts = id.split('_');
         var classCode = parts[0] || '';
         var seat = Number(parts[1]) || 0;
-        var expected = seat ? expectedVersion(classCode, seat) : '';
+        var expected = seat ? expectedVersion(classCode, seat) : '';${partialApply}
         rows.push([
           classCode,
           seat,
@@ -287,7 +361,7 @@ function mergeResults() {
           expected === v ? '✔' : '⚠️ 卷別不符',
           score,
           '',
-          r.getTimestamp(),
+          r.getTimestamp(),${P ? '\n          note,' : ''}
         ]);
       });
   });
@@ -304,7 +378,7 @@ function mergeResults() {
     if (count[row[0] + '_' + row[1]] > 1) row[9] = '⚠️ 重複作答';
   });
 
-  var header = ['班級', '座號', '姓名', '班級座號姓名', 'Email', '作答卷別', '應考卷別', '卷別檢查', '分數', '重複檢查', '送出時間'];
+  var header = ['班級', '座號', '姓名', '班級座號姓名', 'Email', '作答卷別', '應考卷別', '卷別檢查', '分數', '重複檢查', '送出時間'${P ? ", '計分說明'" : ''}];
   var sheet = ss.getSheets()[0];
   sheet.clear();
   sheet.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold');
@@ -338,10 +412,10 @@ function versionTable() {
   return md;
 }
 
-for (const grade of [7, 8]) {
+for (const grade of Object.keys(GRADES)) {
   const { data, answerPositions } = buildData(grade, parseGrade(grade));
-  writeFileSync(join(here, `create-exam-${grade}-forms.gs.js`), gsFile(grade, data));
-  console.log(`${grade}年級：三卷各25題，正確答案位置分布`, answerPositions);
+  writeFileSync(join(here, GRADES[grade].out), gsFile(grade, data));
+  console.log(`${GRADES[grade].title}：三卷各25題，正確答案位置分布`, answerPositions);
 }
 writeFileSync(join(notesDir, '段考-卷別對照表.md'), versionTable());
 console.log('卷別對照表已更新');
