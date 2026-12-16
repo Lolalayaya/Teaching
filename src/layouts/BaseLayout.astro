@@ -8,9 +8,12 @@ import { SITE } from '../../site.config.mjs';
 interface Props {
   title: string;
   description?: string;
+  // 不讓搜尋引擎收錄這一頁（學生作品、老師後台）。不要改用 robots.txt 擋，
+  // Google 建議用 noindex：robots.txt 擋住的頁面仍可能因為別處的連結被收錄。
+  noindex?: boolean;
 }
 
-const { title, description = `${SITE.name} · ${SITE.description}` } = Astro.props;
+const { title, description = `${SITE.name} · ${SITE.description}`, noindex = false } = Astro.props;
 
 // /admin 有自己的密碼門（見 src/pages/admin/index.astro），不需要再套一層全站門。
 const skipGate = Astro.url.pathname.includes('/admin');
@@ -22,6 +25,8 @@ const skipGate = Astro.url.pathname.includes('/admin');
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap-index.xml`} />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <title>{title} | {SITE.name}</title>
     <script is:inline define:vars={{ gateSessionVersion: GATE_SESSION_VERSION }}>

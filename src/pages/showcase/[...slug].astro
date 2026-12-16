@@ -19,7 +19,7 @@ const { item } = Astro.props;
 const { Content } = await render(item);
 ---
 
-<BaseLayout title={item.data.title} description={item.data.description}>
+<BaseLayout title={item.data.title} description={item.data.description} noindex>
   <p class="meta">
     {item.data.grade && <span class="tag">{item.data.grade} 年級</span>}
     {item.data.creditLabel && <span class="tag">{item.data.creditLabel}</span>}
