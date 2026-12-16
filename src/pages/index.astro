@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { splitWeek } from '../scripts/weekLabel.js';
+import { SITE } from '../../site.config.mjs';
 
 const base = import.meta.env.BASE_URL;
 
@@ -45,8 +46,8 @@ const currentItems = lectures
 ---
 
 <BaseLayout title="首頁">
-  <h1>柔雅老師的資訊柑仔店</h1>
-  <p class="tagline">這裡收錄資訊科技課程的講義與同學們的作品，歡迎隨時進來逛逛、複習功課！</p>
+  <h1>{SITE.name}</h1>
+  <p class="tagline">{SITE.tagline}</p>
 
   <p class="filter-notice" data-filter-notice hidden></p>
 
