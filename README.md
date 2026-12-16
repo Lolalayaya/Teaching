@@ -21,10 +21,10 @@ npm run preview   # 用 production base path 預覽 build 結果
 
 ## 新增內容的方式
 
-不確定要改哪個檔案時,先看 `templates/` 資料夾——裡面三個範本檔案就是照著下面規則做的,複製貼上、填空即可,不用自己記路徑:
+不確定要改哪個檔案時,先看 `templates/` 資料夾——裡面兩個範本檔案就是照著下面規則做的,複製貼上、填空即可,不用自己記路徑:
 
 - **新增一篇講義**:複製 [`templates/新增課程講義.md`](templates/新增課程講義.md) 的內容,貼到 `src/content/lectures/` 底下的新檔案。也可以直接請 Claude Code 幫忙依照現有講義的格式新增。
-- **公告/作業**:目前沒有獨立的公告集合(`src/content.config.ts` 只有 `lectures` 和 `showcase`),公告和作業直接寫在當週講義裡。`templates/新增公告.md` 是舊版範本,暫時不要用。
+- **公告/作業**:目前沒有獨立的公告集合(`src/content.config.ts` 只有 `lectures` 和 `showcase`),公告和作業直接寫在當週講義裡。
 - **新增一筆學生作品**:複製 [`templates/新增學生作品.md`](templates/新增學生作品.md) 的內容,貼到 `src/content/showcase/` 底下的新檔案。
 - **調整評分標準**:直接編輯 `src/pages/grades.md`——這是唯一一個不在 `src/content/` 底下的頁面,因為它只是一頁固定文字,不是像講義/作品那樣「一筆一個檔案」的列表內容。
 
