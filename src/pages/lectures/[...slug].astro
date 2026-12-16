@@ -31,7 +31,7 @@ const audienceClasses = lecture.data.classes ?? [];
 const hasAudienceGate = !isUnpublished && audienceClasses.length > 0;
 ---
 
-<BaseLayout title={lecture.data.title} description={lecture.data.summary}>
+<BaseLayout title={lecture.data.title} description={lecture.data.summary} noindex={isUnpublished}>
   <p class="meta">
     {week && <span class="week-badge week-badge-lg">{week}</span>}
     {lecture.data.unit}
