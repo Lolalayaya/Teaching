@@ -1,6 +1,6 @@
-const REPO_OWNER = 'Lolalayaya';
-const REPO_NAME = 'Teaching';
-const BRANCH = 'master';
+import { GITHUB } from '../../../site.config.mjs';
+
+const { owner: REPO_OWNER, repo: REPO_NAME, branch: BRANCH } = GITHUB;
 const PAT_KEY = 'teaching-site:admin-pat';
 const LEGACY_PAT_KEY = 'teaching-site:escape-room-pat';
 

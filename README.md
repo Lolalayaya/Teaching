@@ -14,10 +14,14 @@ npm run preview   # 用 production base path 預覽 build 結果
 ## 部署到 GitHub Pages(第一次設定)
 
 1. 到 GitHub 建立一個新的 repository(例如 `teaching-site`)。
-2. 打開 [astro.config.mjs](astro.config.mjs),把 `site` 換成 `https://<你的帳號>.github.io`,把 `base` 換成 `/<repo 名稱>`(例如 `/teaching-site`)。
-3. 把這個資料夾 push 到剛建立的 GitHub repo 的 `master` 分支(`.github/workflows/deploy.yml` 和後台 `src/scripts/admin/githubApi.js` 都是用 `master`,要改分支名稱的話兩邊要一起改)。
-4. 到 repo 的 **Settings → Pages**,把 **Source** 設定成 **GitHub Actions**。
-5. push 之後,`.github/workflows/deploy.yml` 會自動 build 並部署,完成後網址會是 `https://<你的帳號>.github.io/<repo 名稱>/`。
+2. 打開 [site.config.mjs](site.config.mjs),這是唯一的網站設定檔:
+   - `SITE`:網站名稱、一句話介紹、首頁標語、頁尾文字
+   - `GITHUB`:你的 GitHub 帳號(`owner`)、repo 名稱(`repo`)、分支(`branch`)。網站網址和老師後台存檔的位置都由這裡決定
+   - `TAUGHT_CLASSES`:這學期任教的年級與班級
+3. 打開 [src/scripts/classPasswords.js](src/scripts/classPasswords.js),改掉老師密碼和每週密語。
+4. 把這個資料夾 push 到剛建立的 GitHub repo 的 `master` 分支。如果要用別的分支名稱,`site.config.mjs` 的 `branch` 和 `.github/workflows/deploy.yml` 的 `branches` 要一起改。
+5. 到 repo 的 **Settings → Pages**,把 **Source** 設定成 **GitHub Actions**。
+6. push 之後,`.github/workflows/deploy.yml` 會自動 build 並部署,完成後網址會是 `https://<你的帳號>.github.io/<repo 名稱>/`。
 
 ## 新增內容的方式
 

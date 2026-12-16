@@ -3,13 +3,14 @@ import Nav from '../components/Nav.astro';
 import '../styles/global.css';
 import { GRADES } from '../scripts/classOptions.js';
 import { GATE_SESSION_VERSION } from '../scripts/classPasswords.js';
+import { SITE } from '../../site.config.mjs';
 
 interface Props {
   title: string;
   description?: string;
 }
 
-const { title, description = '柔雅老師的資訊柑仔店 · 國中資訊科技課程教材網站' } = Astro.props;
+const { title, description = `${SITE.name} · ${SITE.description}` } = Astro.props;
 
 // /admin 有自己的密碼門（見 src/pages/admin/index.astro），不需要再套一層全站門。
 const skipGate = Astro.url.pathname.includes('/admin');
@@ -22,7 +23,7 @@ const skipGate = Astro.url.pathname.includes('/admin');
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
-    <title>{title} | 柔雅老師的資訊柑仔店</title>
+    <title>{title} | {SITE.name}</title>
     <script is:inline define:vars={{ gateSessionVersion: GATE_SESSION_VERSION }}>
       (function () {
         try {
@@ -62,7 +63,7 @@ const skipGate = Astro.url.pathname.includes('/admin');
           <slot />
         </main>
         <footer class="site-footer">
-          <p>柔雅老師的資訊柑仔店 · 僅供本班學生課程學習使用</p>
+          <p>{SITE.name} · {SITE.footer}</p>
         </footer>
       </Fragment>
     ) : (
@@ -104,7 +105,7 @@ const skipGate = Astro.url.pathname.includes('/admin');
             <slot />
           </main>
           <footer class="site-footer">
-            <p>柔雅老師的資訊柑仔店 · 僅供本班學生課程學習使用</p>
+            <p>{SITE.name} · {SITE.footer}</p>
           </footer>
         </div>
 

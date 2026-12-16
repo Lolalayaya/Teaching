@@ -1,4 +1,6 @@
 ---
+import { SITE } from '../../site.config.mjs';
+
 const base = import.meta.env.BASE_URL;
 const currentPath = Astro.url.pathname;
 
@@ -27,7 +29,7 @@ function isActive(href: string) {
           <path d="M58 68 77.1 113.9 83.9 93.9 103.9 87.1Z" />
         </g>
       </svg>
-      柔雅老師的資訊柑仔店
+      {SITE.name}
     </a>
     {links.map((link) => (
       <a href={link.href} class={isActive(link.href) ? 'active' : ''}>{link.label}</a>
