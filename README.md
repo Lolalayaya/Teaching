@@ -1,6 +1,6 @@
 # 柔雅老師的資訊柑仔店
 
-用 Astro 建置的國中資訊科技課程教材網站,包含課程講義、課程公告/作業、學生作品展示與評分標準,部署在 GitHub Pages 上。
+用 Astro 建置的國中資訊科技課程教材網站,包含課程講義(公告與作業也寫在講義裡)、學生作品展示與評分標準,部署在 GitHub Pages 上。
 
 ## 開始使用
 
@@ -15,7 +15,7 @@ npm run preview   # 用 production base path 預覽 build 結果
 
 1. 到 GitHub 建立一個新的 repository(例如 `teaching-site`)。
 2. 打開 [astro.config.mjs](astro.config.mjs),把 `site` 換成 `https://<你的帳號>.github.io`,把 `base` 換成 `/<repo 名稱>`(例如 `/teaching-site`)。
-3. 把這個資料夾 push 到剛建立的 GitHub repo 的 `main` 分支。
+3. 把這個資料夾 push 到剛建立的 GitHub repo 的 `master` 分支(`.github/workflows/deploy.yml` 和後台 `src/scripts/admin/githubApi.js` 都是用 `master`,要改分支名稱的話兩邊要一起改)。
 4. 到 repo 的 **Settings → Pages**,把 **Source** 設定成 **GitHub Actions**。
 5. push 之後,`.github/workflows/deploy.yml` 會自動 build 並部署,完成後網址會是 `https://<你的帳號>.github.io/<repo 名稱>/`。
 
@@ -24,13 +24,13 @@ npm run preview   # 用 production base path 預覽 build 結果
 不確定要改哪個檔案時,先看 `templates/` 資料夾——裡面三個範本檔案就是照著下面規則做的,複製貼上、填空即可,不用自己記路徑:
 
 - **新增一篇講義**:複製 [`templates/新增課程講義.md`](templates/新增課程講義.md) 的內容,貼到 `src/content/lectures/` 底下的新檔案。也可以直接請 Claude Code 幫忙依照現有講義的格式新增。
-- **新增一篇公告/作業**:複製 [`templates/新增公告.md`](templates/新增公告.md) 的內容,貼到 `src/content/announcements/` 底下的新檔案。
+- **公告/作業**:目前沒有獨立的公告集合(`src/content.config.ts` 只有 `lectures` 和 `showcase`),公告和作業直接寫在當週講義裡。`templates/新增公告.md` 是舊版範本,暫時不要用。
 - **新增一筆學生作品**:複製 [`templates/新增學生作品.md`](templates/新增學生作品.md) 的內容,貼到 `src/content/showcase/` 底下的新檔案。
-- **調整評分標準**:直接編輯 `src/pages/grades.md`——這是唯一一個不在 `src/content/` 底下的頁面,因為它只是一頁固定文字,不是像講義/公告/作品那樣「一筆一個檔案」的列表內容。
+- **調整評分標準**:直接編輯 `src/pages/grades.md`——這是唯一一個不在 `src/content/` 底下的頁面,因為它只是一頁固定文字,不是像講義/作品那樣「一筆一個檔案」的列表內容。
 
 新增檔案的 frontmatter 格式都有 schema 驗證(見 `src/content.config.ts`),`npm run build` 時如果格式錯誤會直接報錯,方便及早發現問題。
 
-### Frontmatter 共用欄位(講義/公告/學生作品都可以用)
+### Frontmatter 共用欄位(講義/學生作品都可以用)
 
 ```yaml
 semester: 115-1         # 民國學年度-學期,例如 115-1(115學年度上學期)、115-2(115學年度下學期),選填
@@ -53,7 +53,7 @@ embeds:                 # 附掛的外部連結,可以放多筆
 
 ## 選班級功能
 
-首頁 / Nav 上的「選你的班級」(`/select-class/`)只是把選擇存在瀏覽器的 `localStorage`,用來篩選列表頁要優先顯示哪些內容,**不是登入**,換瀏覽器或清除瀏覽器資料就會恢復顯示全部內容。這個機制之後如果真的需要更嚴謹的存取控制(例如真的要做學生登入),需要另外導入後端服務,已超出目前純 GitHub Pages 靜態架構的範圍。
+學生進站時輸入班級密碼(規則見 `src/scripts/classPasswords.js`),網站就知道他是哪一班,並把選擇存在瀏覽器的 `localStorage`,用來篩選列表頁要顯示哪些內容;班級登入 1 小時後會自動過期。輸入老師密碼則進入老師模式,可以看到所有班級和 `published: false` 的內容。**這些都不是真正的登入**:密碼規則寫在前端程式碼裡,看原始碼就找得到,只能擋住大部分學生,不能用來保護個資、成績或答案。這個機制之後如果真的需要更嚴謹的存取控制(例如真的要做學生登入),需要另外導入後端服務,已超出目前純 GitHub Pages 靜態架構的範圍。
 
 ## 關於成績公告
 
