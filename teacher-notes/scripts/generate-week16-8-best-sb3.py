@@ -128,8 +128,8 @@ def build_script(b, bug=None):
     else:
         first = b.item_of([1, [7, '1']])
         best_in, best_children = [3, first, [10, '']], [first]
-    k1 = b.join(b.text('最佳成績：猜'), best_in, children=best_children)
-    k2 = b.join([3, k1, [10, '']], b.text('次'), children=[k1])
+    k1 = b.join(b.text('最佳成績：猜 '), best_in, children=best_children)
+    k2 = b.join([3, k1, [10, '']], b.text(' 次'), children=[k1])
     say_best = b.add('looks_say', {'MESSAGE': [3, k2, [10, '']]})
     b.own(k2, say_best)
 
