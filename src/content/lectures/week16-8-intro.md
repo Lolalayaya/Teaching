@@ -150,7 +150,7 @@ summary: 期末專題第五步：每一輪都玩完後，用第八週學過的�
 記得在Scratch網站上**按「儲存」**，下週要接著做。
 
 <div class="submit-box">
-<a class="submit-button" href="https://scratchy-jy4i.onrender.com/submit/PLACEHOLDER_ASSIGNMENT_ID" target="_blank" rel="noopener">前往「排名行動任務繳交」→</a>
+<a class="submit-button" href="https://scratchy-jy4i.onrender.com/submit/cmxr9nb9f0000c31u1j5a12q5" target="_blank" rel="noopener">前往「排名行動任務繳交」→</a>
 <p>會另開新分頁，頁面最上方會寫<strong>「W16猜數字遊戲五」</strong>，看到這個標題就代表到了對的地方。</p>
 </div>
 
