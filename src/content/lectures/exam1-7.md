@@ -7,11 +7,7 @@ semester: 115-1
 grades: ['7']
 published: false
 tags: ["段考", "Google表單", "資料蒐集", "Google試算表"]
-summary: 段考測驗，範圍是第六週～第九週。選好自己的座號後，網站會顯示你要作答的試卷。考完再填網站使用調查。
-embeds:
-  - type: google-form
-    title: 第二部分・網站使用調查
-    url: https://docs.google.com/forms/d/e/PLACEHOLDER_RETEST_7_FORM_ID/viewform?embedded=true
+summary: 段考測驗，範圍是第六週～第九週。選好自己的座號後，網站會顯示你要作答的試卷。
 ---
 
 ## 考試範圍
@@ -39,13 +35,3 @@ embeds:
 <div class="exam-entry" data-exam-entry data-grade="7" data-form-a="PLACEHOLDER_FORM_A" data-form-b="PLACEHOLDER_FORM_B" data-form-c="PLACEHOLDER_FORM_C">
 <p>（這裡會出現選座號的地方。如果沒有出現，請重新整理頁面。）</p>
 </div>
-
-## 第二部分：網站使用調查（考完再做）
-
-測驗送出、老師確認之後，再做這一份。10月時大家填過一次，老師照大家的意見改了網站，這次要看改得有沒有用。
-
-1. 點最下面「**第二部分・網站使用調查**」表單下方的「**在新視窗開啟**」，讓表單開在另一個分頁
-2. 回到原本這個分頁，照題目到課程網站上找出指定的頁面，把答案抄回表單
-3. 最後「整體使用感受」的10題，**每題都要讀**，有一半是反過來問的
-
-填「班級座號姓名」只是為了確認你有交，這份不計分。你對網站的批評不會影響成績，寫得越具體，老師越知道要改哪裡。

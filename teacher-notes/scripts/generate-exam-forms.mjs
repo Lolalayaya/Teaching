@@ -58,6 +58,18 @@ const GRADES = {
     // 807 只上到 W14：照樣寫整份卷，但 mergeResults 只算前3區（W12～W14），換算成100分
     partial: { classes: ['807'], sections: 3 },
   },
+  'final-7': {
+    source: '段考三-七年級-題目設計.md',
+    out: 'create-exam-final-7-forms.gs.js',
+    gradeDigit: 7,
+    seed: 71,
+    heading: '## 七年級期末',
+    title: '段考三・七年級四格漫畫',
+    classes: ['701', '702', '703', '704', '705', '706', '707', '708', '709', '710'],
+    description: '範圍：第十四週到第十七週（編劇、用Canva畫四格漫畫、對話框、合成）。共25題單選，每題4分。',
+    // 708 考完試才合成（W17）：照樣寫整份卷，但 mergeResults 只算前3區（W14～W16），換算成100分
+    partial: { classes: ['708'], sections: 3 },
+  },
 };
 
 const clean = (text) => text.replace(/\*\*/g, '').replace(/`/g, '').trim();

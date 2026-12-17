@@ -9,14 +9,14 @@
  *   - SUS前加一句「有一半是反過來問的」提醒
  *   - SUS十題、找到了嗎／難不難找的選項、旅程六列一字不改
  *
- * 放在段考入口頁（exam1-7.md）的測驗下方，考完測驗接著填。記名，不計分。
+ * 放在段考入口頁（exam-final-7.md）的測驗下方，考完測驗接著填。記名，不計分。
  *
  * 使用方式：
  * 1. 開啟 https://script.google.com/ → 新增專案，貼上這個檔案
  * 2. 執行 createForm（第一次要授權）
  * 3. 執行紀錄會印出：
  *    - 編輯用網址 → 貼到下面 FORM_EDIT_URL（computeSusScores 用）
- *    - 填答/嵌入用網址 → 貼到 exam1-7.md frontmatter 的 embeds.url，取代
+ *    - 填答/嵌入用網址 → 貼到 exam-final-7.md frontmatter 的 embeds.url，取代
  *      PLACEHOLDER_RETEST_7_FORM_ID
  * 4. 回覆連結到一張Google試算表；⚙️設定確認「收集電子郵件地址」選「已驗證」
  *
@@ -135,7 +135,7 @@ function createForm() {
 
   Logger.log('編輯用網址（自己改題目用，也貼到 FORM_EDIT_URL）：' + form.getEditUrl());
   // 一定要加 ?embedded=true，不然嵌入iframe會被Google擋掉（顯示「docs.google.com拒絕連線」）
-  Logger.log('填答/嵌入用網址（貼到 exam1-7.md 的 embeds.url）：' + form.getPublishedUrl() + '?embedded=true');
+  Logger.log('填答/嵌入用網址（貼到 exam-final-7.md 的 embeds.url）：' + form.getPublishedUrl() + '?embedded=true');
   Logger.log('參考答案：' + TASKS.map(function (t, i) { return '任務' + (i + 1) + '＝' + t.answerNote; }).join('；'));
 }
 
