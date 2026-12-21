@@ -6,7 +6,8 @@ date: 2026-12-14
 semester: 115-1
 grades: ['7']
 classes: ['701', '702', '703', '704', '705', '706', '707', '709', '710']
-published: false
+published: true
+current: true
 tags: ["資料處理應用專題", "四格漫畫", "Canva", "共編"]
 summary: 照劇本放上對話框、旁白和裝飾，第4格放大數字、提醒和資料來源，全組四格的字型和對話框都一樣，下課前四格完成。
 ---

@@ -6,7 +6,8 @@ date: 2026-12-14
 semester: 115-1
 grades: ['8']
 classes: ['801', '802', '804', '806', '808']
-published: false
+published: true
+current: true
 tags: ["期末專題", "猜數字", "選擇排序法", "巢狀迴圈", "清單"]
 summary: 期末專題第五步：每一輪都玩完後，用第八週學過的選擇排序把「成績紀錄」由小排到大，再說出最佳成績。
 ---

@@ -5,7 +5,8 @@ order: 29
 date: 2026-12-07
 semester: 115-1
 grades: ['8']
-classes: ['801', '802', '804', '806', '808']
+classes: ['801', '802', '803', '804', '805', '806', '808']
+currentFor: ['803', '805']
 published: true
 current: true
 tags: ["期末專題", "猜數字", "防呆", "重複直到", "如果否則"]
