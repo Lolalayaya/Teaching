@@ -45,6 +45,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <button type="button" data-tab-btn data-tab="punctuation-screenshot">特務闖關（標點符號與截圖）</button>
       <button type="button" data-tab-btn data-tab="tech-time-machine">科技生活時光機</button>
       <button type="button" data-tab-btn data-tab="reverse-mission">反轉行動（8年級猜數字）</button>
+      <button type="button" data-tab-btn data-tab="announcements">公告</button>
       <button type="button" data-tab-btn data-tab="lectures">講義</button>
       <button type="button" data-tab-btn data-tab="showcase">作品集</button>
     </nav>
@@ -53,6 +54,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <section data-tab-panel data-tab="punctuation-screenshot" hidden></section>
     <section data-tab-panel data-tab="tech-time-machine" hidden></section>
     <section data-tab-panel data-tab="reverse-mission" hidden></section>
+    <section data-tab-panel data-tab="announcements" hidden></section>
     <section data-tab-panel data-tab="lectures" hidden></section>
     <section data-tab-panel data-tab="showcase" hidden></section>
   </section>
@@ -64,6 +66,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   import { initPunctuationScreenshotTab } from '../../scripts/admin/punctuationScreenshotTab.js';
   import { initTechTimeMachineTab } from '../../scripts/admin/techTimeMachineTab.js';
   import { initReverseMissionTab } from '../../scripts/admin/reverseMissionTab.js';
+  import { initAnnouncementsTab } from '../../scripts/admin/announcementsTab.js';
   import { initLecturesTab } from '../../scripts/admin/lecturesTab.js';
   import { initShowcaseTab } from '../../scripts/admin/showcaseTab.js';
   import { TEACHER_PASSWORD } from '../../scripts/classPasswords.js';
@@ -91,6 +94,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       initPunctuationScreenshotTab();
       initTechTimeMachineTab();
       initReverseMissionTab();
+      initAnnouncementsTab();
       initLecturesTab();
       initShowcaseTab();
     },

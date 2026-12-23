@@ -7,11 +7,24 @@ import { SITE } from '../../site.config.mjs';
 const base = import.meta.env.BASE_URL;
 
 const lectures = (await getCollection('lectures')).sort((a, b) => b.data.order - a.data.order);
+const announcements = (await getCollection('announcements')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
 const showcaseItems = (await getCollection('showcase')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 
 const latestLectures = lectures.slice(0, 6);
+const latestAnnouncements = announcements.slice(0, 6);
+// 整個「最新公告」區塊只給有公告的年級看(例如只有7年級有公告時,8年級登入就
+// 不會看到一個空的標題)。只要有一篇沒設 grades(=全年級),就留空讓大家都看得到。
+// 還沒公開的公告(published: false)學生看不到,不算進去;老師模式本來就全部顯示。
+const publishedAnnouncements = latestAnnouncements.filter((post) => post.data.published !== false);
+const announcementGrades = publishedAnnouncements.length === 0
+  ? ['__none__']
+  : publishedAnnouncements.some((post) => !post.data.grades?.length)
+    ? []
+    : [...new Set(publishedAnnouncements.flatMap((post) => post.data.grades ?? []))];
 const latestShowcase = showcaseItems.slice(0, 3);
 
 const currentItems = lectures
@@ -78,6 +91,29 @@ const currentItems = lectures
         ))}
       </ul>
     </div>
+  )}
+
+  {latestAnnouncements.length > 0 && (
+  <section data-audience data-grades={announcementGrades.join(',')}>
+  <h2>最新公告</h2>
+  <ul class="card-list">
+    {latestAnnouncements.map((post) => (
+      <li
+        class="card"
+        data-audience
+        data-grades={(post.data.grades ?? []).join(',')}
+        data-classes={(post.data.classes ?? []).join(',')}
+        data-published={post.data.published === false ? 'false' : 'true'}
+      >
+        <a href={`${base}announcements/${post.id}/`}>{post.data.title}</a>
+        <p class="meta">
+          <span class="tag">{post.data.category}</span>
+          {post.data.date.toLocaleDateString('zh-TW')}
+        </p>
+      </li>
+    ))}
+  </ul>
+  </section>
   )}
 
   <h2>課程講義</h2>
