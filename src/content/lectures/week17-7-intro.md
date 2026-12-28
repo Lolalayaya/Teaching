@@ -5,8 +5,9 @@ order: 32
 date: 2026-12-21
 semester: 115-1
 grades: ['7']
-classes: ['701', '702', '703', '704', '705', '706', '707', '708', '709', '710']
-published: false
+classes: ['702', '704', '706', '709', '710']
+published: true
+current: true
 tags: ["資料處理應用專題", "四格漫畫", "Canva", "共編"]
 summary: 和別組互看四格漫畫、照建議修改，最後由組長把四頁合成到第5頁，完成就是繳交。
 ---

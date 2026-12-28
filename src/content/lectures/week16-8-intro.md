@@ -6,6 +6,7 @@ date: 2026-12-14
 semester: 115-1
 grades: ['8']
 classes: ['801', '802', '804', '806', '808']
+currentFor: ['802']
 published: true
 current: true
 tags: ["期末專題", "猜數字", "選擇排序法", "巢狀迴圈", "清單"]

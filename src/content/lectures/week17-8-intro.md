@@ -5,8 +5,9 @@ order: 31
 date: 2026-12-21
 semester: 115-1
 grades: ['8']
-classes: ['801', '802', '804', '806', '808']
-published: false
+classes: ['801', '804', '806', '808']
+published: true
+current: true
 tags: ["期末專題", "猜數字", "補交"]
 summary: 這堂不教新東西：把第十二～十六週還沒交、還沒做完的作業補起來，下次上課就是段考測驗。
 ---
