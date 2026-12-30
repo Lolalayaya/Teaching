@@ -7,6 +7,13 @@
 // 另外讀 teacher-notes/段考三-八年級-題目設計.md，產生：
 //   - teacher-notes/scripts/create-exam-final-8-forms.gs.js（八年級期末 W12～W16，A/B/C 三卷；
 //     合併成績時 807 只算前三區、換算成100分）
+// 和 teacher-notes/段考三-七年級-題目設計.md，產生：
+//   - teacher-notes/scripts/create-exam-final-7-forms.gs.js（七年級期末 W14～W17；708 只算前三區）
+//
+// 段考三（有 retest 設定的）會把「網站使用調查」接在測驗後面，同一份表單（2026-12-30 老師：
+// 分成兩份表單學生常常只填一份）。調查題目從 retest 指定的 create-final-*-site-retest-form.gs.js
+// 讀出 TASKS、SUS_ITEMS、JOURNEY_ROWS，題目仍以那兩個檔案為準。調查的「找到了嗎」要緊跟在任務
+// 後面，所以這種表單不開 Google 的「打亂題目」，改由這裡用固定種子先把每區的題目順序打亂。
 //
 // 改了題目文件就重跑一次：node teacher-notes/scripts/generate-exam-forms.mjs
 //
@@ -16,6 +23,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import vm from 'node:vm';
 import { examVersion, SALT, EXAM_VERSIONS } from '../../src/scripts/examVersion.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -57,6 +65,7 @@ const GRADES = {
     description: '範圍：第十二週到第十六週（用Scratch寫猜數字遊戲）。共25題單選，每題4分。',
     // 807 只上到 W14：照樣寫整份卷，但 mergeResults 只算前3區（W12～W14），換算成100分
     partial: { classes: ['807'], sections: 3 },
+    retest: 'create-final-8-site-retest-form.gs.js',
   },
   'final-7': {
     source: '段考三-七年級-題目設計.md',
@@ -69,8 +78,22 @@ const GRADES = {
     description: '範圍：第十四週到第十七週（編劇、用Canva畫四格漫畫、對話框、合成）。共25題單選，每題4分。',
     // 708 考完試才合成（W17）：照樣寫整份卷，但 mergeResults 只算前3區（W14～W16），換算成100分
     partial: { classes: ['708'], sections: 3 },
+    retest: 'create-final-7-site-retest-form.gs.js',
   },
 };
+
+/** 從網站調查的 Apps Script 檔讀出題目（只執行最上層的 var 宣告，不會呼叫 FormApp）。 */
+function loadRetest(file) {
+  const code = readFileSync(join(here, file), 'utf8');
+  const out = vm.runInNewContext(`${code}\n;({ TASKS, SUS_ITEMS, SUS_TITLE_PREFIX, JOURNEY_ROWS })`, {});
+  if (out.TASKS.length !== 4 || out.SUS_ITEMS.length !== 10) throw new Error(`${file}：任務應該4題、SUS應該10題`);
+  return {
+    tasks: out.TASKS.map((t) => t.title),
+    sus: out.SUS_ITEMS,
+    susPrefix: out.SUS_TITLE_PREFIX,
+    journey: out.JOURNEY_ROWS,
+  };
+}
 
 const clean = (text) => text.replace(/\*\*/g, '').replace(/`/g, '').trim();
 
@@ -166,9 +189,11 @@ function buildData(grade, versions) {
       if (!pool.length) pool = shuffle([0, 1, 2, 3], rand);
       return pool.pop();
     };
+    // 有網站調查的表單不開「打亂題目」，改在這裡先打亂每區的題目順序（另用一組種子，不影響選項順序）
+    const orderRand = rng(GRADES[grade].seed * 1000 + v.charCodeAt(0) + 500);
     data[v] = versions[v].map((sec) => ({
       section: sec.section,
-      questions: sec.questions.map((q) => {
+      questions: (GRADES[grade].retest ? shuffle(sec.questions, orderRand) : sec.questions).map((q) => {
         const target = nextTarget();
         const ordered = orderOptions(q.options, target, rand);
         const answer = ordered.findIndex((o) => o.correct);
@@ -184,6 +209,182 @@ function gsFile(grade, data) {
   const g = GRADES[grade];
   const d = g.gradeDigit;
   const P = g.partial;
+  const R = g.retest ? loadRetest(g.retest) : null;
+  const description = R
+    ? g.description + '\n第二部分是網站使用調查（不計分），全部填完才能送出。'
+    : g.description;
+  const retestDoc = R
+    ? `
+ * 5. 第二部分「網站使用調查」接在測驗後面（不計分，題目來自 ${g.retest}）。
+ *    全部考完後執行 mergeRetest，會在同一張合併試算表加一個「網站使用調查」分頁，
+ *    算好每個人的SUS分數並標出十題同分。mergeResults 最後也會自動跑一次。`
+    : '';
+  const retestVars = R
+    ? `
+
+// ---- 第二部分：網站使用調查（不計分）。題目來自 ${g.retest}，要改請改那個檔案再重跑產生器 ----
+var RETEST_TASKS = ${JSON.stringify(R.tasks, null, 2)};
+var SUS_ITEMS = ${JSON.stringify(R.sus, null, 2)};
+var SUS_TITLE_PREFIX = ${JSON.stringify(R.susPrefix)};
+var JOURNEY_ROWS = ${JSON.stringify(R.journey, null, 2)};
+var JOURNEY_TITLE = '做這些事的時候，你的感覺是？';`
+    : '';
+  const retestFns = R
+    ? `
+
+/** 第二部分：網站使用調查。跟 ${g.retest} 的 createForm 一樣的題目，只是不另外收班級座號姓名。 */
+function addRetest(form) {
+  form
+    .addPageBreakItem()
+    .setTitle('第二部分：網站使用調查（不計分）')
+    .setHelpText(
+      '測驗到這裡結束，下面是網站使用調查，不計分，你對網站的批評也不會影響成績。\\n' +
+        '找答案時，請按住 Ctrl，點課程網站左上角的網站名稱，在「新分頁」打開課程網站，到新分頁去找。' +
+        '不要在原本這個分頁點別的連結，不然這份表單和你填的答案會不見。\\n' +
+        '全部填完按「提交」，再舉手讓老師看送出後的畫面。'
+    );
+
+  RETEST_TASKS.forEach(function (title, index) {
+    var n = index + 1;
+    form.addPageBreakItem().setTitle('網站使用調查・任務' + n);
+    form.addTextItem().setTitle(title).setRequired(true);
+    form
+      .addMultipleChoiceItem()
+      .setTitle('任務' + n + '：找到了嗎？')
+      .setChoiceValues(['順利找到', '找了很久才找到', '找不到'])
+      .setRequired(true);
+    form
+      .addScaleItem()
+      .setTitle('任務' + n + '：難不難找？')
+      .setBounds(1, 5)
+      .setLabels('很好找', '很難找')
+      .setRequired(true);
+    form
+      .addParagraphTextItem()
+      .setTitle('任務' + n + '：卡住的地方（選填）')
+      .setHelpText('選填')
+      .setRequired(false);
+  });
+
+  form
+    .addPageBreakItem()
+    .setTitle('網站使用調查・整體使用感受')
+    .setHelpText('想想你這學期使用課程網站的經驗，選出你同不同意下面每一句話。沒有標準答案。\\n每題都要讀，有一半是反過來問的。');
+  SUS_ITEMS.forEach(function (statement, index) {
+    form
+      .addScaleItem()
+      .setTitle(SUS_TITLE_PREFIX + (index + 1) + '. ' + statement)
+      .setBounds(1, 5)
+      .setLabels('非常不同意', '非常同意')
+      .setRequired(true);
+  });
+
+  form
+    .addPageBreakItem()
+    .setTitle('網站使用調查・每一步的感覺')
+    .setHelpText('上課時你會用網站做下面這些事，每一步各選一個最接近你感覺的表情。');
+  form
+    .addGridItem()
+    .setTitle(JOURNEY_TITLE)
+    .setRows(JOURNEY_ROWS)
+    .setColumns(['😀 很順', '😐 普通', '😣 卡住'])
+    .setRequired(true);
+}
+
+/**
+ * 把三卷的網站使用調查合併到合併試算表的「網站使用調查」分頁。
+ * SUS計分：奇數題(正面)＝分數−1，偶數題(負面)＝5−分數，10題加總×2.5。
+ * 任務答案要人工判讀（不要用逐字比對）。只讀回覆，可以重複執行。
+ */
+function mergeRetest(ss) {
+  var props = PropertiesService.getScriptProperties();
+  if (!ss) {
+    var sheetId = props.getProperty('MERGE_SHEET_ID');
+    if (!sheetId) throw new Error('請先執行 mergeResults');
+    ss = SpreadsheetApp.openById(sheetId);
+  }
+  var header = ['班級', '座號', '姓名', '作答卷別', '送出時間'];
+  RETEST_TASKS.forEach(function (title, i) {
+    var n = i + 1;
+    header.push('任務' + n + '答案', '任務' + n + '找到了嗎', '任務' + n + '難易', '任務' + n + '卡住');
+  });
+  SUS_ITEMS.forEach(function (s, i) {
+    header.push(SUS_TITLE_PREFIX + (i + 1));
+  });
+  header.push('SUS分數', '十題同分');
+  JOURNEY_ROWS.forEach(function (row) {
+    header.push('旅程：' + row);
+  });
+
+  var rows = [];
+  ['A', 'B', 'C'].forEach(function (v) {
+    var formId = props.getProperty('FORM_ID_' + v);
+    if (!formId) throw new Error('找不到' + v + '卷的表單，請先執行 createForms');
+    FormApp.openById(formId)
+      .getResponses()
+      .forEach(function (r) {
+        var byTitle = {};
+        r.getItemResponses().forEach(function (ir) {
+          byTitle[ir.getItem().getTitle()] = ir.getResponse();
+        });
+        var parts = String(byTitle[NAME_ITEM_TITLE] || '').trim().split('_');
+        var row = [parts[0] || '', Number(parts[1]) || 0, parts[2] || '', v, r.getTimestamp()];
+        RETEST_TASKS.forEach(function (title, i) {
+          var n = i + 1;
+          row.push(
+            byTitle[title] || '',
+            byTitle['任務' + n + '：找到了嗎？'] || '',
+            byTitle['任務' + n + '：難不難找？'] || '',
+            byTitle['任務' + n + '：卡住的地方（選填）'] || ''
+          );
+        });
+        var sum = 0;
+        var values = [];
+        SUS_ITEMS.forEach(function (statement, i) {
+          var value = Number(byTitle[SUS_TITLE_PREFIX + (i + 1) + '. ' + statement]);
+          values.push(value);
+          row.push(value || '');
+          sum += i % 2 === 0 ? value - 1 : 5 - value;
+        });
+        var complete = values.every(function (x) {
+          return x >= 1 && x <= 5;
+        });
+        var same = complete && values.every(function (x) {
+          return x === values[0];
+        });
+        row.push(complete ? sum * 2.5 : '', same ? '⚠️ 十題同分' : '');
+        var journey = byTitle[JOURNEY_TITLE] || [];
+        JOURNEY_ROWS.forEach(function (name, i) {
+          row.push(journey[i] || '');
+        });
+        rows.push(row);
+      });
+  });
+  rows.sort(function (x, y) {
+    return x[0] === y[0] ? x[1] - y[1] : x[0] < y[0] ? -1 : 1;
+  });
+
+  var sheet = ss.getSheetByName('網站使用調查') || ss.insertSheet('網站使用調查');
+  sheet.clear();
+  sheet.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold');
+  if (rows.length) sheet.getRange(2, 1, rows.length, header.length).setValues(rows);
+  sheet.setFrozenRows(1);
+
+  var scores = rows
+    .map(function (row) {
+      return row[header.indexOf('SUS分數')];
+    })
+    .filter(function (x) {
+      return x !== '';
+    });
+  var avg = scores.length
+    ? scores.reduce(function (a, b) {
+        return a + b;
+      }, 0) / scores.length
+    : 0;
+  Logger.log('網站使用調查 ' + rows.length + ' 筆，平均SUS ' + avg.toFixed(1) + '（含十題同分；業界平均約68）');
+}`
+    : '';
   if (P) {
     // 部分計分靠題目標題找出前幾區的題目，同一卷裡標題不能重複
     for (const v of EXAM_VERSIONS) {
@@ -254,17 +455,17 @@ function partialTitles(v) {
  *    -「測驗」→「成績發布」選「稍後，手動審閱後」
  *    -「測驗」→「回覆者可以看到」三個都不要勾（答錯的問題、正確答案、分數）
  *    -「回覆」→「收集電子郵件地址」選「已驗證」
- *    （題目順序已自動設定為在每個區段內打亂；選項順序已由產生器預先打亂好。）
+ *    ${R ? '（題目順序和選項順序都已由產生器預先打亂好，不要開「打亂題目順序」：網站調查的題目要照順序。）' : '（題目順序已自動設定為在每個區段內打亂；選項順序已由產生器預先打亂好。）'}
  * 4. 全部班級考完後，執行 mergeResults：把三卷的回覆合併到一張試算表
  *    （第一次會新建，之後重跑會覆蓋同一張），並標出「卷別不符」和「重複作答」。
- *    可以重複執行。${partialDoc}
+ *    可以重複執行。${partialDoc}${retestDoc}
  */
 
 var EXAM_TITLE = ${JSON.stringify(g.title)};
 var GRADE = ${JSON.stringify(String(d))};
-var DESCRIPTION = ${JSON.stringify(g.description)};
+var DESCRIPTION = ${JSON.stringify(description)};
 var NAME_ITEM_TITLE = '班級座號姓名';
-var POINTS = 4;${partialVars}
+var POINTS = 4;${partialVars}${retestVars}
 
 /** 「班級座號姓名」格式：${d}年級班級(${d}01~${d}10)_座號(01~27)_姓名(2~4個中文字)。 */
 var NAME_ID_PATTERN = '^${d}(0[1-9]|10)_(0[1-9]|1[0-9]|2[0-7])_[一-龥]{2,4}$';
@@ -282,9 +483,8 @@ function createForms() {
     );
     form.setCollectEmail(true);
     form.setLimitOneResponsePerUser(true);
-    form.setShuffleQuestions(true);
-    form.setProgressBar(true);
-    form.setConfirmationMessage('已送出。成績會在全部班級考完後公布。');
+${R ? '' : '    form.setShuffleQuestions(true);\n'}    form.setProgressBar(true);
+    form.setConfirmationMessage(${R ? "'已送出。請舉手讓老師看這個畫面。成績會在全部班級考完後公布。'" : "'已送出。成績會在全部班級考完後公布。'"});
 
     var nameItem = form.addTextItem();
     nameItem
@@ -311,7 +511,7 @@ function createForms() {
       });
     });
 
-    props.setProperty('FORM_ID_' + v, form.getId());
+${R ? '    addRetest(form);\n\n' : ''}    props.setProperty('FORM_ID_' + v, form.getId());
     Logger.log(v + '卷 編輯網址：' + form.getEditUrl());
     Logger.log(v + '卷 嵌入網址（貼到 data-form-' + v.toLowerCase() + '）：' + form.getPublishedUrl() + '?embedded=true');
   });
@@ -396,8 +596,8 @@ ${scoreLoop}
   sheet.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold');
   if (rows.length) sheet.getRange(2, 1, rows.length, header.length).setValues(rows);
   sheet.setFrozenRows(1);
-  Logger.log('已合併 ' + rows.length + ' 筆：' + ss.getUrl());
-}
+  Logger.log('已合併 ' + rows.length + ' 筆：' + ss.getUrl());${R ? '\n  mergeRetest(ss);' : ''}
+}${retestFns}
 `;
 }
 
