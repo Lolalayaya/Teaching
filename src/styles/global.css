@@ -1371,3 +1371,45 @@ a.submit-button:active {
   color: var(--color-muted);
   font-size: 0.95rem;
 }
+
+/* 節日：飄雪＋積雪（scripts/snow.js）與新年抽籤許願的首頁入口 */
+.snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1; /* 在文字和卡片後面，不擋到字 */
+  pointer-events: none;
+}
+
+/* 留出積雪的高度，頁尾才不會被蓋住 */
+body.has-snow {
+  padding-bottom: 3.25rem;
+}
+
+.wish-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-card);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent-fill);
+  text-decoration: none;
+}
+
+.wish-entry[hidden] {
+  display: none;
+}
+
+.wish-entry:hover {
+  background: var(--color-accent-fill-hover);
+  color: var(--color-on-accent-fill);
+}
+
+.wish-entry:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

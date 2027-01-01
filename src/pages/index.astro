@@ -58,11 +58,16 @@ const currentItems = lectures
   });
 ---
 
-<BaseLayout title="首頁">
+<BaseLayout title="首頁" snow>
   <h1>{SITE.name}</h1>
   <p class="tagline">{SITE.tagline}</p>
 
   <p class="filter-notice" data-filter-notice hidden></p>
+
+  <a class="wish-entry" href={`${base}wish/`} data-wish-entry hidden>
+    <strong>新年抽籤許願</strong>
+    <span>抽一支籤，寫下新希望，下學期末寄回給你 →</span>
+  </a>
 
   {currentItems.length > 0 && (
     <div class="current-focus">
@@ -159,5 +164,7 @@ const currentItems = lectures
 
 <script>
   import { applyClassFilter } from '../scripts/classSelection.js';
+  import { initWishEntry } from '../scripts/wishPage.js';
   applyClassFilter();
+  initWishEntry();
 </script>

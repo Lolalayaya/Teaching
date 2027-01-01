@@ -1,0 +1,210 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../../site.config.mjs';
+---
+
+<BaseLayout title="新年抽籤許願" noindex snow>
+  <h1>新年抽籤許願</h1>
+  <p class="tagline">抽一支籤，寫下今年的新希望。下學期末，這封信會寄回給你。</p>
+
+  <div class="wish" data-wish>
+    <p class="wish-teacher" data-wish-teacher hidden>
+      老師模式預覽：可以重複抽籤，不會留下紀錄。
+      <button type="button" class="wish-link" data-wish-redraw>回到籤筒</button>
+    </p>
+
+    <section data-wish-step="closed" hidden>
+      <p class="wish-panel">抽籤許願目前沒有開放。</p>
+    </section>
+
+    <section class="wish-panel wish-center" data-wish-step="draw" hidden>
+      <svg class="wish-jar" data-wish-jar viewBox="0 0 120 160" aria-hidden="true">
+        <g class="wish-sticks">
+          <g transform="rotate(-14 33 110)"><rect x="31" y="20" width="4.5" height="95" rx="1.5" /><rect class="wish-tip" x="31" y="20" width="4.5" height="12" rx="1.5" /></g>
+          <g transform="rotate(-8 42 110)"><rect x="40" y="8" width="4.5" height="95" rx="1.5" /><rect class="wish-tip" x="40" y="8" width="4.5" height="12" rx="1.5" /></g>
+          <g transform="rotate(-3 50 110)"><rect x="48" y="16" width="4.5" height="95" rx="1.5" /><rect class="wish-tip" x="48" y="16" width="4.5" height="12" rx="1.5" /></g>
+          <g transform="rotate(1 59 110)"><rect x="57" y="4" width="4.5" height="95" rx="1.5" /><rect class="wish-tip" x="57" y="4" width="4.5" height="12" rx="1.5" /></g>
+          <g transform="rotate(5 67 110)"><rect x="65" y="14" width="4.5" height="95" rx="1.5" /><rect class="wish-tip" x="65" y="14" width="4.5" height="12" rx="1.5" /></g>
+          <g transform="rotate(10 76 110)"><rect x="74" y="8" width="4.5" height="95" rx="1.5" /><rect class="wish-tip" x="74" y="8" width="4.5" height="12" rx="1.5" /></g>
+          <g transform="rotate(15 84 110)"><rect x="82" y="22" width="4.5" height="95" rx="1.5" /><rect class="wish-tip" x="82" y="22" width="4.5" height="12" rx="1.5" /></g>
+        </g>
+        <path class="wish-jar-body" d="M28 66h64v80a7 7 0 0 1-7 7H35a7 7 0 0 1-7-7z" />
+        <rect class="wish-jar-label" x="46" y="86" width="28" height="44" rx="3" />
+        <text x="60" y="115" text-anchor="middle">籤</text>
+      </svg>
+      <p>想一想新的一年，再抽出你的籤。每個人抽一次。</p>
+      <button type="button" class="wish-button" data-wish-draw>抽籤</button>
+    </section>
+
+    <section data-wish-step="write" hidden>
+      <div class="wish-result">
+        <article class="slip">
+          <div class="slip-inner">
+            <p class="slip-shop">{SITE.name}</p>
+            <div class="slip-main">
+              <div class="slip-title">
+                <p data-wish-lot-number></p>
+                <h2 tabindex="-1" data-wish-lot-name></h2>
+                <p class="slip-luck" data-wish-lot-rank></p>
+              </div>
+              <div class="slip-poem" data-wish-lot-poem></div>
+            </div>
+            <div class="slip-advice">
+              <p class="slip-advice-title">解曰</p>
+              <div data-wish-lot-advice></div>
+            </div>
+          </div>
+        </article>
+        <div>
+          <p class="wish-ask">解籤</p>
+          <p class="wish-explain" data-wish-lot-note></p>
+          <p class="wish-note" data-wish-lot-middling hidden>「中平」不是不好，是還在路上。</p>
+          <p class="wish-ask">寫下新希望</p>
+          <p class="wish-prompt" data-wish-lot-prompt></p>
+          <p>可以回答這個問題，也可以寫自己真正想寫的願望。</p>
+          <p class="wish-note">
+            你寫的內容<strong>老師會看到</strong>，不會公開給其他同學。請用學校的 Google 帳號填寫，下學期末才寄得到你手上。
+          </p>
+          <p class="wish-note">有心事想聊，不用等到學期末，可以直接來找老師或輔導室。</p>
+        </div>
+      </div>
+      <p class="wish-panel" data-wish-no-form hidden>表單還沒建立，學生目前看不到這個活動。</p>
+      <div data-wish-form hidden>
+        <figure class="embed">
+          <figcaption><span class="tag">Google 表單</span> 寫下新希望</figcaption>
+          <div class="embed-frame wish-frame"><iframe title="新年新希望表單" data-wish-frame></iframe></div>
+          <p class="embed-fallback">
+            表單顯示不出來？<a target="_blank" rel="noopener" data-wish-link>在新視窗開啟 →</a>
+          </p>
+        </figure>
+      </div>
+      <p>看到「已收到」的畫面以後，再把信封起來。</p>
+      <button type="button" class="wish-button" data-wish-seal>我已經送出，封存這封信</button>
+    </section>
+
+    <section class="wish-panel wish-center" data-wish-step="sealed" hidden>
+      <svg class="wish-envelope" viewBox="0 0 200 150" aria-hidden="true">
+        <rect class="wish-env-back" x="20" y="50" width="160" height="92" rx="6" />
+        <rect class="wish-letter" x="36" y="34" width="128" height="80" rx="3" />
+        <path class="wish-env-front" d="M20 56l80 52 80-52v80a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z" />
+        <path class="wish-env-flap" d="M20 54h160l-80 58z" />
+        <circle class="wish-seal" cx="100" cy="106" r="13" />
+      </svg>
+      <h2 tabindex="-1" data-wish-sealed-title>信已經封好了</h2>
+      <p>你的<span data-wish-sealed-lot></span>和新希望都收在裡面，下學期末見。</p>
+      <button type="button" class="wish-link" data-wish-back>其實還沒送出？回到表單</button>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initWishPage } from '../../scripts/wishPage.js';
+  initWishPage();
+</script>
+
+<style>
+  .wish { max-width: 44rem; }
+  .wish-panel {
+    background: var(--color-paper-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: 1.5rem;
+  }
+  .wish-center { text-align: center; }
+  .wish h2 { margin-top: 0; border: 0; padding: 0; outline: none; }
+  .wish-result { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2rem; align-items: center; margin-bottom: 1.5rem; }
+  .wish-ask { color: var(--color-muted); margin-bottom: 0; }
+  .wish-explain { font-size: 1.05rem; margin-top: 0; }
+  .wish-prompt { font-size: 1.35rem; font-weight: 600; margin-top: 0; }
+
+  /* 籤詩：粉紅籤紙、朱紅雙框、標楷體直排，由右往左讀。深色模式也維持紙的顏色。 */
+  .slip {
+    --slip-ink: #a3201c;
+    width: 17rem;
+    padding: 0.5rem;
+    background: #f8d5cb;
+    color: #2b1512;
+    font-family: "DFKai-SB", "BiauKai", "Kaiti TC", "標楷體", serif;
+    box-shadow: var(--shadow-card);
+    animation: wish-rise 500ms var(--ease-out);
+  }
+  .slip :global(p), .slip h2 { margin: 0; color: inherit; line-height: 1.4; }
+  .slip-inner { border: 4px double var(--slip-ink); }
+  .slip-shop {
+    text-align: center;
+    padding: 0.5rem 0.25rem;
+    letter-spacing: 0.08em;
+    border-bottom: 1.5px solid var(--slip-ink);
+  }
+  .slip .slip-shop, .slip .slip-luck, .slip .slip-advice-title { color: var(--slip-ink); font-weight: 700; }
+  /* 外層用一般的橫向排列（由右往左），只有每一行字是直排，寬度才不會算錯而超出籤紙 */
+  .slip-main, .slip-advice, .slip-poem, .slip-advice > div { display: flex; flex-direction: row-reverse; }
+  .slip-poem, .slip-advice > div { flex: 1; min-width: 0; justify-content: space-evenly; padding: 0.75rem 0; }
+  .slip-title, .slip-advice-title, .slip-poem :global(p), .slip-advice > div :global(p) { writing-mode: vertical-rl; }
+  .slip-main { height: 16.5rem; }
+  .slip-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0.4rem;
+    border-left: 1.5px solid var(--slip-ink);
+  }
+  .slip .slip-title h2 { font-size: 1.6rem; letter-spacing: 0.1em; }
+  .slip .slip-luck { border: 1.5px solid var(--slip-ink); padding: 0.3rem 0.1rem; }
+  .slip-poem { font-size: 1.4rem; letter-spacing: 0.3em; }
+  .slip-advice { height: 9.5rem; border-top: 1.5px solid var(--slip-ink); font-size: 1.1rem; }
+  .slip .slip-advice-title { text-align: center; letter-spacing: 0.6em; padding: 0 0.4rem; border-left: 1.5px solid var(--slip-ink); }
+
+  @media (max-width: 40rem) {
+    .wish-result { grid-template-columns: 1fr; }
+    .slip { justify-self: center; }
+  }
+  .wish-note, .wish-teacher { font-size: 0.9rem; }
+  .wish-frame { height: 56rem; }
+  .wish-button {
+    font: inherit;
+    font-weight: 600;
+    padding: 0.6rem 1.5rem;
+    border: 0;
+    border-radius: var(--radius-input);
+    background: var(--color-accent-fill);
+    color: var(--color-on-accent-fill);
+    cursor: pointer;
+  }
+  .wish-button:hover { background: var(--color-accent-fill-hover); }
+  .wish-button:disabled { opacity: 0.6; cursor: default; }
+  .wish-link {
+    font: inherit;
+    font-size: 0.9rem;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .wish-button:focus-visible, .wish-link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  .wish-jar { width: 9rem; height: auto; transform-origin: 50% 90%; }
+  .wish-sticks rect { fill: #d9a860; stroke: #8a5f24; stroke-width: 0.6; }
+  .wish-sticks .wish-tip { fill: #b3283d; }
+  .wish-jar-body { fill: #a3201c; stroke: #d9a860; stroke-width: 2; }
+  .wish-jar-label { fill: #fff8ea; }
+  .wish-jar text { font-size: 22px; font-weight: 700; fill: #a3201c; font-family: "DFKai-SB", "BiauKai", "Kaiti TC", serif; }
+  .wish-jar.is-shaking { animation: wish-shake 220ms ease-in-out 5; }
+
+  .wish-envelope { width: 13rem; height: auto; }
+  .wish-env-back { fill: #b98d50; }
+  .wish-letter { fill: #fffdf7; animation: wish-letter 700ms var(--ease-out) both; }
+  .wish-env-front { fill: #e9c88f; stroke: #a87b3f; }
+  .wish-env-flap { fill: #dcb575; stroke: #a87b3f; transform-origin: 100px 54px; animation: wish-flap 400ms 650ms ease-in both; }
+  .wish-seal { fill: #a3243b; transform-origin: 100px 106px; animation: wish-stamp 300ms 1050ms var(--ease-out) both; }
+
+  @keyframes wish-shake { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+  @keyframes wish-rise { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes wish-letter { from { transform: translateY(-30px); } to { transform: translateY(18px); } }
+  @keyframes wish-flap { from { transform: scaleY(-0.8); } }
+  @keyframes wish-stamp { from { opacity: 0; transform: scale(2); } }
+  @media (prefers-reduced-motion: reduce) {
+    .wish * { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+  }
+</style>

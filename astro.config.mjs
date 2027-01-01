@@ -16,6 +16,7 @@ const NOINDEX_PATHS = [
   '/reverse-mission/',
   '/bonus-binary/',
   '/bonus-sort/',
+  '/wish/',
 ];
 
 // 還沒公開（published: false）的講義也不列進 sitemap，講義內頁同樣會加 noindex。
