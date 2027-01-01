@@ -33,7 +33,7 @@ function createForm() {
   var lotItem = form
     .addMultipleChoiceItem()
     .setTitle('我抽到的籤')
-    .setHelpText('網站已經自動選好，不用更改。')
+    .setHelpText('請選網站上抽到的籤。如果已經自動選好，不用更改。')
     .setChoiceValues(LOTS)
     .setRequired(true);
 

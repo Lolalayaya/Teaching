@@ -60,6 +60,7 @@ export function initWishPage() {
     $('lot-middling').hidden = lot.rank !== '中平';
     $('lot-prompt').textContent = lot.prompt;
     $('sealed-lot').textContent = lot.name;
+    $('form-lot').textContent = lot.name;
     const hasForm = Boolean(WISH_FORM_URL);
     $('form').hidden = !hasForm;
     $('no-form').hidden = hasForm;

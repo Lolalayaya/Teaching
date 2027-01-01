@@ -3,7 +3,8 @@
 // WISH_FORM_URL：執行 teacher-notes/scripts/create-new-year-wish-form.gs.js 的 createForm，
 // 把執行紀錄印出的「網站用網址」整串貼進來（裡面的 {LOT} 要留著，網站會換成抽到的籤）。
 // 還是空的時候，學生看不到首頁入口，也不能抽籤；老師模式可以先預覽。
-export const WISH_FORM_URL = '';
+export const WISH_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSdcSp0sNUTSMd_foYvhLkLL9XwXwerwyyTf30UX4y_UG4zANg/viewform?embedded=true&usp=pp_url&entry.668176955={LOT}';
 
 // 籤名要跟表單腳本的 LOTS 完全一樣，下學期的回信也用籤名對應，所以開放後不要改名。
 // 架構參考廟宇籤詩（籤名、四句詩、註解、吉凶總斷），詩是自己寫的，沒有用真的廟籤。
